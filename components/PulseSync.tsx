@@ -1,19 +1,28 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 export default function PulseSync() {
+  const prefersReducedMotion = useReducedMotion();
   const [pulse, setPulse] = useState(false);
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const interval = setInterval(() => {
       setPulse(true);
-      setTimeout(() => setPulse(false), 2000);
+      timeoutId = setTimeout(() => setPulse(false), 2000);
     }, 10000);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      clearInterval(interval);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
+  }, [prefersReducedMotion]);
+
+  if (prefersReducedMotion) return null;
 
   return (
     <AnimatePresence>

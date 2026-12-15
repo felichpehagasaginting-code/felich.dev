@@ -21,9 +21,26 @@ vi.mock('framer-motion', async () => {
           'video', 'audio', 'source', 'canvas', 'iframe',
         ];
         if (validTags.includes(prop)) {
-          return React.forwardRef(({ children, ...props }: any, ref: any) =>
-            React.createElement(prop, { ...props, ref }, children)
-          );
+          return React.forwardRef((
+            {
+              children,
+              initial: _initial,
+              animate: _animate,
+              exit: _exit,
+              transition: _transition,
+              variants: _variants,
+              whileHover: _whileHover,
+              whileTap: _whileTap,
+              whileInView: _whileInView,
+              whileFocus: _whileFocus,
+              whileDrag: _whileDrag,
+              viewport: _viewport,
+              layout: _layout,
+              layoutId: _layoutId,
+              ...props
+            }: any,
+            ref: any
+          ) => React.createElement(prop, { ...props, ref }, children));
         }
         return undefined;
       },

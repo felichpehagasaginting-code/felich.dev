@@ -21,9 +21,9 @@ function calculateReadingTime(text: string): number {
 export default async function BlogList() {
   // 1. Fetch Local Posts (MDX)
   const blogDir = path.join(process.cwd(), 'content', 'blog');
-  const files = fs.readdirSync(blogDir);
+  const files = fs.readdirSync(blogDir).filter((f) => f.endsWith('.mdx'));
   const localPosts: BlogPostItem[] = files.map((filename) => {
-    const slug = filename.replace('.mdx', '');
+    const slug = filename.replace(/\.mdx$/, '');
     const markdownWithMeta = fs.readFileSync(path.join(blogDir, filename), 'utf-8');
     const { data: frontMatter, content } = matter(markdownWithMeta);
     return {

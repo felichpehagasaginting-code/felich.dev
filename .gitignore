@@ -39,13 +39,8 @@ backups/
 /playwright-report/
 /test-results/
 *.tsbuildinfo
-
-# stray generated files
-/common.json
-/contribs.html
-/erp.json
-/test_parse.js
-/torvalds.html
+__pycache__/
+*.pyc
 
 # PWA generated build artifacts
 /public/sw.js
@@ -54,3 +49,5 @@ backups/
 /public/workbox-*.js.map
 /public/fallback-*.js
 
+.vercel
+.env*

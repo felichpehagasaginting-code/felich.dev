@@ -3,19 +3,23 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
-function getLastModified(filePath?: string) {
+function getMdxLastModified(filePath?: string) {
   if (!filePath || !fs.existsSync(filePath)) {
     return new Date('2026-06-24').toISOString();
   }
-
   const file = fs.readFileSync(filePath, 'utf-8');
   const { data } = matter(file);
   const frontmatterDate = data.updated ?? data.date;
-
   if (frontmatterDate) {
     return new Date(frontmatterDate).toISOString();
   }
+  return fs.statSync(filePath).mtime.toISOString();
+}
 
+function getPageLastModified(filePath?: string) {
+  if (!filePath || !fs.existsSync(filePath)) {
+    return new Date('2026-06-24').toISOString();
+  }
   return fs.statSync(filePath).mtime.toISOString();
 }
 
@@ -27,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { route: '', file: path.join(appDir, 'page.tsx'), priority: 1 },
     { route: '/about', file: path.join(appDir, 'about', 'page.tsx'), priority: 0.8 },
     { route: '/projects', file: path.join(appDir, 'projects', 'page.tsx'), priority: 0.8 },
+    { route: '/dashboard', file: path.join(appDir, 'dashboard', 'page.tsx'), priority: 0.7 },
     { route: '/achievements', file: path.join(appDir, 'achievements', 'page.tsx'), priority: 0.8 },
     { route: '/contact', file: path.join(appDir, 'contact', 'page.tsx'), priority: 0.8 },
     { route: '/guestbook', file: path.join(appDir, 'guestbook', 'page.tsx'), priority: 0.8 },
@@ -35,20 +40,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { route: '/blog', file: path.join(appDir, 'blog', 'page.tsx'), priority: 0.8 },
   ].map(({ route, file, priority }) => ({
     url: `${baseUrl}${route}`,
-    lastModified: getLastModified(file),
+    lastModified: getPageLastModified(file),
     changeFrequency: 'weekly' as const,
     priority,
   }));
 
-  // Dynamic Blog Routes
-  let blogRoutes: any[] = [];
+  // Dynamic Blog Routes (.mdx only)
+  let blogRoutes: MetadataRoute.Sitemap = [];
   try {
     const blogDir = path.join(process.cwd(), 'content', 'blog');
     if (fs.existsSync(blogDir)) {
-      const files = fs.readdirSync(blogDir);
+      const files = fs.readdirSync(blogDir).filter((f) => f.endsWith('.mdx'));
       blogRoutes = files.map((filename) => ({
-        url: `${baseUrl}/blog/${filename.replace('.mdx', '')}`,
-        lastModified: getLastModified(path.join(blogDir, filename)),
+        url: `${baseUrl}/blog/${filename.replace(/\.mdx$/, '')}`,
+        lastModified: getMdxLastModified(path.join(blogDir, filename)),
         changeFrequency: 'monthly' as const,
         priority: 0.6,
       }));

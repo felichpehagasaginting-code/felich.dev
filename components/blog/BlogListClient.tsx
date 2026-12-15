@@ -164,9 +164,9 @@ export default function BlogListClient({ posts }: BlogListClientProps) {
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-lg md:text-xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--brand)] transition-colors leading-snug">
+                    <h2 className="text-lg md:text-xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--brand)] transition-colors leading-snug">
                       {post.frontMatter.title}
-                    </h3>
+                    </h2>
 
                     {/* Description */}
                     <p className="text-xs md:text-sm text-[var(--text-muted)] line-clamp-2 leading-relaxed">

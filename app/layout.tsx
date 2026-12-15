@@ -33,10 +33,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0F0F0F',
+  themeColor: '#EAF4CE',
   width: 'device-width',
   initialScale: 1,
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem('felich-portfolio-layout');if(!raw)return;var data=JSON.parse(raw);var t=data&&data.state&&data.state.theme;if(t==='noir'||t==='vanilla'||t==='violet'){var h=document.documentElement;h.classList.remove('theme-vanilla','theme-noir','theme-violet');h.classList.add('theme-'+t);h.classList.toggle('dark',t==='noir');}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -46,6 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="theme-vanilla" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://firestore.googleapis.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
       </head>

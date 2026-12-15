@@ -59,8 +59,18 @@ describe('lib/admin-auth', () => {
       expect(res.error).toMatch(/untrusted origin/i);
     });
 
-    it('accepts trusted origins (localhost, felich.dev, vercel.app)', async () => {
-      mockVerifyIdToken.mockResolvedValueOnce({ email: 'felich@example.com', uid: 'user-1' });
+    it('rejects arbitrary *.vercel.app origins', async () => {
+      const req = makeReq({
+        origin: 'https://attacker-preview.vercel.app',
+        authorization: 'Bearer valid-token',
+      });
+      const res = await verifyAdmin(req);
+      expect(res.ok).toBe(false);
+      expect(res.status).toBe(403);
+    });
+
+    it('accepts trusted origins (felich.dev) with verified email', async () => {
+      mockVerifyIdToken.mockResolvedValueOnce({ email: 'felich@example.com', email_verified: true, uid: 'user-1' });
       const req = makeReq({
         origin: 'https://felich.dev',
         authorization: 'Bearer valid-token',
@@ -68,6 +78,18 @@ describe('lib/admin-auth', () => {
       const res = await verifyAdmin(req);
       expect(res.ok).toBe(true);
       expect(res.email).toBe('felich@example.com');
+    });
+
+    it('rejects unverified admin emails with 403', async () => {
+      mockVerifyIdToken.mockResolvedValueOnce({ email: 'felich@example.com', email_verified: false, uid: 'user-1' });
+      const req = makeReq({
+        origin: 'https://felich.dev',
+        authorization: 'Bearer valid-token',
+      });
+      const res = await verifyAdmin(req);
+      expect(res.ok).toBe(false);
+      expect(res.status).toBe(403);
+      expect(res.error).toMatch(/verified email/i);
     });
 
     it('rejects requests without authorization header', async () => {
@@ -79,7 +101,7 @@ describe('lib/admin-auth', () => {
     });
 
     it('rejects non-admin emails with 403', async () => {
-      mockVerifyIdToken.mockResolvedValueOnce({ email: 'random@test.com', uid: 'user-2' });
+      mockVerifyIdToken.mockResolvedValueOnce({ email: 'random@test.com', email_verified: true, uid: 'user-2' });
       const req = makeReq({
         origin: 'https://felich.dev',
         authorization: 'Bearer user-token',

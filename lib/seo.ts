@@ -8,7 +8,7 @@ export const siteConfig = {
   url: 'https://felich.dev',
   author: 'Felich',
   twitterCreator: '@fel_comp',
-  ogImage: '/og-image.png',
+  ogImage: '/opengraph-image',
 };
 
 type SeoMetadataOptions = {
@@ -38,7 +38,7 @@ export function createMetadata({
   noIndex = false,
 }: SeoMetadataOptions = {}): Metadata {
   const url = absoluteUrl(path);
-  const imageUrl = image.startsWith('/api/og') ? absoluteUrl(image) : image;
+  const imageUrl = image.startsWith('/') ? absoluteUrl(image) : image;
 
   return {
     title: title ?? siteConfig.title,

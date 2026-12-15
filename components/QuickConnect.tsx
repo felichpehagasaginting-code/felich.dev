@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, FileText, MessageCircle, Plus } from 'lucide-react';
+import { SITE_PROFILE } from '@/lib/site-profile';
 
 const GithubIcon = ({ size = 16, strokeWidth = 2.5 }: { size?: number, strokeWidth?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
@@ -28,11 +29,11 @@ export default function QuickConnect() {
   const [isOpen, setIsOpen] = useState(false);
 
   const links = [
-    { name: 'GitHub', icon: GithubIcon, url: 'https://github.com/felichpehagasaginting-code' },
-    { name: 'LinkedIn', icon: LinkedinIcon, url: 'https://www.linkedin.com/in/felich-pehagasa-ginting' },
-    { name: 'WhatsApp', icon: WhatsAppIcon, url: 'https://wa.me/6281234567890' },
-    { name: 'Email Me', icon: Mail, url: 'mailto:hello@felich.dev' },
-    { name: 'Resume (CV)', icon: FileText, url: '/CV_ATS_English.md' },
+    { name: 'GitHub', icon: GithubIcon, url: SITE_PROFILE.github },
+    { name: 'LinkedIn', icon: LinkedinIcon, url: SITE_PROFILE.linkedin },
+    { name: 'WhatsApp', icon: WhatsAppIcon, url: SITE_PROFILE.whatsappUrl },
+    { name: 'Email Me', icon: Mail, url: `mailto:${SITE_PROFILE.email}` },
+    { name: 'Resume (CV)', icon: FileText, url: SITE_PROFILE.cv },
   ];
 
   return (
@@ -74,7 +75,7 @@ export default function QuickConnect() {
 
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all duration-300 pointer-events-auto outline-none ${
+        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all duration-300 pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 ${
           isOpen ? 'bg-[var(--brand)] text-[var(--brand-contrast)]' : 'bg-[var(--brand)] text-[var(--brand-contrast)]'
         }`}
         title="Toggle quick links"

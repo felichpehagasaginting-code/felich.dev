@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { toYouTubeEmbed, toYouTubeThumbnail } from '@/lib/projects';
+import { isValidProjectUrl, toYouTubeEmbed, toYouTubeThumbnail } from '@/lib/projects';
 
 export interface MediaProject {
   title: string;
@@ -31,6 +31,7 @@ export function ProjectVideo({ url, title }: { url: string; title: string }) {
   const embed = url ? toYouTubeEmbed(url) : null;
   if (!url) return null;
   if (!embed) {
+    if (!isValidProjectUrl(url)) return null;
     return (
       <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-[var(--brand)] underline break-all">
         {url}

@@ -27,20 +27,11 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // contact_messages: written server-side via the contact API.
-    // The Admin SDK bypasses rules; the validation below guards the
-    // client-SDK fallback path when Admin credentials are not configured.
+    // contact_messages: written server-side via the /api/contact route (Admin SDK).
     match /contact_messages/{messageId} {
       // Messages are private — only the owner reads them via the API (Admin SDK).
       allow read: if false;
-      allow create: if request.resource.data.name is string
-                    && request.resource.data.name.size() <= 100
-                    && request.resource.data.email is string
-                    && request.resource.data.email.size() <= 320
-                    && request.resource.data.message is string
-                    && request.resource.data.message.size() <= 2000
-                    && request.resource.data.read == false
-                    && request.resource.data.createdAt == request.time;
+      allow create: if false;
       allow update: if false;
       allow delete: if false;
     }

@@ -1,29 +1,52 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLenis } from '@/components/SmoothScroll';
 
 export default function BackToTop() {
+  const { lenis } = useLenis();
   const [visible, setVisible] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressCircleRef = useRef<SVGCircleElement>(null);
+  const circumference = 2 * Math.PI * 18;
 
   useEffect(() => {
-    const handleScroll = () => {
-      setVisible(window.scrollY > 400);
+    let rafId: number | null = null;
+
+    const update = () => {
+      rafId = null;
+      const y = window.scrollY;
+      setVisible(y > 400);
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = totalHeight > 0 ? window.scrollY / totalHeight : 0;
-      setScrollProgress(Math.min(progress, 1));
+      const progress = totalHeight > 0 ? Math.min(y / totalHeight, 1) : 0;
+      if (progressCircleRef.current) {
+        progressCircleRef.current.style.strokeDashoffset = String(
+          circumference - progress * circumference
+        );
+      }
     };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(update);
+      }
+    };
+
+    update();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [circumference]);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
-
-  const circumference = 2 * Math.PI * 18;
-  const strokeDashoffset = circumference - scrollProgress * circumference;
 
   return (
     <AnimatePresence>
@@ -36,7 +59,7 @@ export default function BackToTop() {
           whileHover={{ scale: 1.15 }}
           whileTap={{ scale: 0.9 }}
           onClick={scrollToTop}
-          className="fixed bottom-10 right-6 md:bottom-6 md:right-24 z-40 w-12 h-12 rounded-full bg-[var(--bg-surface)] shadow-xl border border-[var(--border-default)] flex items-center justify-center group"
+          className="fixed bottom-24 right-6 md:bottom-6 md:right-24 z-40 w-12 h-12 rounded-full bg-[var(--bg-surface)] shadow-xl border border-[var(--border-default)] flex items-center justify-center group"
           aria-label="Back to top"
         >
           {/* SVG Progress Ring */}
@@ -51,13 +74,14 @@ export default function BackToTop() {
             />
             {/* Progress ring */}
             <circle
+              ref={progressCircleRef}
               cx="22" cy="22" r="18"
               stroke="currentColor"
               strokeWidth="2.5"
               fill="none"
               strokeLinecap="round"
               strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
+              strokeDashoffset={circumference}
               className="text-[var(--brand)] transition-[stroke-dashoffset] duration-100 ease-out"
             />
           </svg>

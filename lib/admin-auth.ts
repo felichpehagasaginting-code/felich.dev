@@ -10,19 +10,6 @@ function getAdminEmails(): string[] {
     .filter(Boolean);
 }
 
-/** Baca klaim `aud` token TANPA verifikasi — murni diagnostik (aud adalah info publik). */
-function unsafeAudience(token: string): string | undefined {
-  try {
-    const part = token.split('.')[1];
-    if (!part) return undefined;
-    const json = Buffer.from(part.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
-    const aud = (JSON.parse(json) as { aud?: string }).aud;
-    return typeof aud === 'string' ? aud : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function isAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   return getAdminEmails().includes(email.toLowerCase());
@@ -39,20 +26,21 @@ export interface AdminAuthResult {
 }
 
 function isAllowedOrigin(originHeader: string | null, hostHeader: string | null): boolean {
-  if (!originHeader) return true; // Non-browser / server-to-server or standard GET might not send origin
+  if (!originHeader) return true; // Non-browser / server-to-server or same-origin GET without Origin
   try {
     const originUrl = new URL(originHeader);
     if (hostHeader && originUrl.host.toLowerCase() === hostHeader.toLowerCase()) {
       return true;
     }
     const originHost = originUrl.hostname.toLowerCase();
-    return (
-      originHost === 'localhost' ||
-      originHost === '127.0.0.1' ||
-      originHost === 'felich.dev' ||
-      originHost.endsWith('.felich.dev') ||
-      originHost.endsWith('.vercel.app')
-    );
+    if (process.env.NODE_ENV !== 'production' && (originHost === 'localhost' || originHost === '127.0.0.1')) {
+      return true;
+    }
+    const vercelHost = process.env.VERCEL_URL?.trim().toLowerCase();
+    if (vercelHost && originHost === vercelHost) {
+      return true;
+    }
+    return originHost === 'felich.dev' || originHost === 'www.felich.dev';
   } catch {
     return false;
   }
@@ -90,6 +78,9 @@ export async function verifyAdmin(req: NextRequest): Promise<AdminAuthResult> {
     // App admin bernama 'admin' (dibuat di lib/firebase-admin.ts).
     const app = getApps().find((a) => a.name === 'admin') ?? getApp();
     const decoded = await getAuth(app).verifyIdToken(match[1], true);
+    if (decoded.email_verified !== true) {
+      return { ok: false, error: 'Forbidden: verified email required.', status: 403 };
+    }
     const email = (decoded.email ?? '').toLowerCase();
     if (!isAdminEmail(email)) {
       return { ok: false, error: 'Forbidden: not an admin.', status: 403 };
@@ -99,12 +90,10 @@ export async function verifyAdmin(req: NextRequest): Promise<AdminAuthResult> {
     console.error('verifyAdmin error:', err);
     const code = (err as { code?: string })?.code ?? '';
     const msg = err instanceof Error ? err.message : String(err);
-    const aud = unsafeAudience(match[1]);
-    const hint = aud ? ` (token aud=${aud})` : '';
     // Bedakan expired vs invalid agar client bisa retry cerdas (refresh token paksa bila expired).
     if (code === 'auth/id-token-expired' || /expired/i.test(msg)) {
       return { ok: false, error: 'Token expired. Please retry.', status: 401, code: 'token-expired' };
     }
-    return { ok: false, error: `Invalid token (${code || 'unknown'})${hint}.`, status: 401, code: 'token-invalid' };
+    return { ok: false, error: 'Invalid or revoked authentication token.', status: 401, code: 'token-invalid' };
   }
 }

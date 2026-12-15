@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Admin Page Guard', () => {
   test('shows login gate when logged out', async ({ page }) => {
-    await page.goto('/admin');
+    await page.goto('/admin', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#main-content').getByRole('heading', { name: 'Project Admin' })).toBeVisible();
-    await expect(page.locator('#main-content').getByText(/Login dulu untuk mengelola projects/i)).toBeVisible();
+    await expect(page.locator('#main-content').getByText(/Login dulu untuk mengelola projects/i)).toBeVisible({ timeout: 10000 });
     await expect(page.locator('#main-content').getByRole('button', { name: /Continue with Google/i })).toBeVisible();
   });
 

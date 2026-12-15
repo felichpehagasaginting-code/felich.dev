@@ -23,7 +23,14 @@ function GithubIcon({ className }: { className?: string }) {
   );
 }
 
-// Generate mock contribution data
+// Deterministic empty grid for SSR/initial render (avoids hydration mismatch)
+function createEmptyContribData() {
+  return Array.from({ length: 20 }, () =>
+    Array.from({ length: 7 }, () => ({ level: 0, count: 0, date: '' }))
+  );
+}
+
+// Generate mock contribution data (only called client-side on API fallback)
 function generateContribData() {
   const weeks = 20;
   const days = 7;
@@ -74,7 +81,7 @@ export default function Dashboard() {
   const [repos, setRepos] = useState<Repo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [contribData, setContribData] = useState<{ level: number, count: number, date: string }[][]>(() => generateContribData());
+  const [contribData, setContribData] = useState<{ level: number, count: number, date: string }[][]>(() => createEmptyContribData());
   
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -109,6 +116,7 @@ export default function Dashboard() {
             'Contributions fetch failed, using simulated data.',
             contribRes.status === 'rejected' ? contribRes.reason : 'Invalid data format'
           );
+          setContribData(generateContribData());
         }
       } catch (err: any) {
         setError('Failed to fetch GitHub data');

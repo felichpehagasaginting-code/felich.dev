@@ -7,7 +7,7 @@ import { useGSAP } from '@gsap/react';
 import TypingAnimation from '@/components/TypingAnimation';
 import SpotifyWidget from '@/components/SpotifyWidget';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, ArrowRight, Terminal } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { introAudio } from '@/lib/introAudio';
 import Magnetic from '@/components/Magnetic';
@@ -19,12 +19,9 @@ if (typeof window !== 'undefined') {
 
 const Hero3DWrapper = dynamic(() => import('@/components/Hero3DWrapper'), { ssr: false });
 
-const GLYPHS = '!@#$%^&*()_+-=[]{}|;:,.<>?/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
 export default function Hero() {
   const { t } = useTranslation();
   const heroRef = useRef<HTMLElement>(null);
-  const nameScrambleRef = useRef<HTMLSpanElement>(null);
   const ctaBtnRef = useRef<HTMLAnchorElement>(null);
   const auraRef = useRef<HTMLDivElement>(null);
 
@@ -107,51 +104,26 @@ export default function Hero() {
             '-=0.2'
           );
 
-        // 2. Character Scramble Effect on "Felich"
-        const targetText = 'Felich';
-        let frame = 0;
-        const totalFrames = 25;
-
-        const scrambleInterval = setInterval(() => {
-          if (!nameScrambleRef.current) return;
-          frame++;
-          const progress = frame / totalFrames;
-          const chars = targetText
-            .split('')
-            .map((char, index) => {
-              if (index / targetText.length < progress) {
-                return char;
-              }
-              return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-            })
-            .join('');
-
-          nameScrambleRef.current.innerText = chars;
-
-          if (frame >= totalFrames) {
-            clearInterval(scrambleInterval);
-            if (nameScrambleRef.current) nameScrambleRef.current.innerText = targetText;
-          }
-        }, 35);
-
-        // 3. Fluid Mouse Follower Aura & Magnetic Button Gravity
+        // 2. Fluid Mouse Follower Aura & Magnetic Button Gravity
         const aura = auraRef.current;
+        const heroEl = heroRef.current;
         const ctaBtn = ctaBtnRef.current;
+        const cleanups: Array<() => void> = [];
 
-        if (aura && heroRef.current) {
+        if (aura && heroEl) {
           const quickAuraX = gsap.quickTo(aura, 'x', { duration: 0.6, ease: 'power2.out' });
           const quickAuraY = gsap.quickTo(aura, 'y', { duration: 0.6, ease: 'power2.out' });
 
           const handleMouseMove = (e: MouseEvent) => {
-            const rect = heroRef.current?.getBoundingClientRect();
-            if (!rect) return;
+            const rect = heroEl.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
             quickAuraX(x - 120);
             quickAuraY(y - 120);
           };
 
-          heroRef.current.addEventListener('mousemove', handleMouseMove);
+          heroEl.addEventListener('mousemove', handleMouseMove);
+          cleanups.push(() => heroEl.removeEventListener('mousemove', handleMouseMove));
         }
 
         if (ctaBtn) {
@@ -173,11 +145,15 @@ export default function Hero() {
 
           ctaBtn.addEventListener('mousemove', handleBtnMove);
           ctaBtn.addEventListener('mouseleave', handleBtnLeave);
+          cleanups.push(() => {
+            ctaBtn.removeEventListener('mousemove', handleBtnMove);
+            ctaBtn.removeEventListener('mouseleave', handleBtnLeave);
+          });
         }
-      });
 
-      mm.add('(prefers-reduced-motion: reduce)', () => {
-        if (nameScrambleRef.current) nameScrambleRef.current.innerText = 'Felich';
+        return () => {
+          cleanups.forEach((fn) => fn());
+        };
       });
     },
     { scope: heroRef }

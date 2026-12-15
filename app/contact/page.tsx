@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import CopyButton from '@/components/CopyButton';
+import { useFocusTrap } from '@/lib/useFocusTrap';
+import { useLenis } from '@/components/SmoothScroll';
 import { Calendar, Download, Sparkles, Send, CheckCircle2, MessageSquare, ArrowRight, Clock, MapPin, Globe, Mail, Rocket, Briefcase, Handshake, Coffee } from 'lucide-react';
 import { introAudio } from '@/lib/introAudio';
 
@@ -59,7 +61,7 @@ const socials = [
     title: 'Stay in Touch',
     subtitle: 'Reach out via email for inquiries or collaborations.',
     cta: 'Go to Gmail',
-    href: 'mailto:felichpehagasaginting@gmail.com',
+    href: 'mailto:felichpehagasa@gmail.com',
     gradient: 'from-red-600 to-red-700',
     icon: Mail,
     fullWidth: true,
@@ -107,13 +109,34 @@ export default function Contact() {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [meetingModalOpen, setMeetingModalOpen] = useState(false);
+  const meetingModalRef = useRef<HTMLDivElement>(null);
+  const { stopScroll, startScroll } = useLenis();
+
+  useFocusTrap(meetingModalRef, meetingModalOpen);
+
+  useEffect(() => {
+    if (!meetingModalOpen) return;
+    stopScroll();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMeetingModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      startScroll();
+    };
+  }, [meetingModalOpen, stopScroll, startScroll]);
 
   const handleSelectIntent = useCallback((intent: typeof QUICK_INTENTS[0]) => {
     setSelectedIntent(intent.id);
-    setFormData(prev => ({
-      ...prev,
-      message: intent.template,
-    }));
+    setFormData((prev) => {
+      const isEmptyOrPreset =
+        !prev.message.trim() || QUICK_INTENTS.some((item) => item.template === prev.message);
+      return {
+        ...prev,
+        message: isEmptyOrPreset ? intent.template : prev.message,
+      };
+    });
     introAudio.playTick(0.8);
   }, []);
 
@@ -125,7 +148,7 @@ export default function Contact() {
       'N:Ginting;Felich;Pehagasa;;',
       'FN:Felich Pehagasa Ginting',
       'TITLE:Software Engineer (AI & FinTech)',
-      'EMAIL;TYPE=INTERNET,WORK:felichpehagasaginting@gmail.com',
+      'EMAIL;TYPE=INTERNET,WORK:felichpehagasa@gmail.com',
       'URL:https://felich.dev',
       'ADR;TYPE=WORK:;;Indonesia;;;;',
       'NOTE:Software Engineer specializing in AI Engineering & FinTech architecture.',
@@ -246,6 +269,11 @@ export default function Contact() {
               className="fixed inset-0 bg-black/60 backdrop-blur-xs z-0 cursor-pointer"
             />
             <motion.div
+              ref={meetingModalRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="meeting-modal-title"
+              data-lenis-prevent
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -257,12 +285,14 @@ export default function Contact() {
                     <Calendar size={18} />
                   </div>
                   <div>
-                    <h3 className="font-display font-bold text-base text-[var(--text-primary)]">Schedule 15-min Call</h3>
+                    <h3 id="meeting-modal-title" className="font-display font-bold text-base text-[var(--text-primary)]">Schedule 15-min Call</h3>
                     <p className="text-[11px] font-mono text-[var(--text-muted)]">Google Meet · Timezone Asia/Jakarta (WIB)</p>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setMeetingModalOpen(false)}
+                  aria-label="Close meeting modal"
                   className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-muted)]"
                 >
                   ✕
@@ -288,7 +318,7 @@ export default function Contact() {
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
-                  href="mailto:felichpehagasaginting@gmail.com?subject=Schedule%2015-min%20Meeting&body=Hi%20Felich,%0A%0AI%20would%20like%20to%20schedule%20a%2015-minute%20intro%20call.%0A%0AProposed%20Date/Time:%20%0ATopic:%20"
+                  href="mailto:felichpehagasa@gmail.com?subject=Schedule%2015-min%20Meeting&body=Hi%20Felich,%0A%0AI%20would%20like%20to%20schedule%20a%2015-minute%20intro%20call.%0A%0AProposed%20Date/Time:%20%0ATopic:%20"
                   className="flex-1 py-3 px-4 rounded-xl bg-[var(--brand)] text-[var(--brand-contrast)] font-semibold text-xs text-center hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-md"
                 >
                   <span>Request Meeting via Email</span>
@@ -314,11 +344,8 @@ export default function Contact() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {socials.map((social, i) => (
-            <motion.a
+            <motion.div
               key={social.title}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
@@ -328,12 +355,17 @@ export default function Contact() {
                 <h3 className="text-lg font-bold mb-1">{social.title}</h3>
                 <p className="text-sm text-white/70 mb-4">{social.subtitle}</p>
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/20 backdrop-blur-sm text-sm font-medium hover:bg-white/30 transition-colors">
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/20 backdrop-blur-sm text-sm font-medium hover:bg-white/30 transition-colors"
+                  >
                     {social.cta}
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                     </svg>
-                  </span>
+                  </a>
                   {social.href.startsWith('mailto:') && (
                     <CopyButton
                       text={social.href.replace('mailto:', '')}
@@ -343,10 +375,10 @@ export default function Contact() {
                   )}
                 </div>
               </div>
-              <div className="absolute top-4 right-4 text-white/30">
+              <div className="absolute top-4 right-4 text-white/30 pointer-events-none">
                 <social.icon size={42} strokeWidth={1.5} />
               </div>
-            </motion.a>
+            </motion.div>
 
           ))}
         </div>

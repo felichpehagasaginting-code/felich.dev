@@ -55,7 +55,7 @@ const navLinks = [
   },
   {
     href: '/guestbook', label: 'Guestbook', key: 'link_guestbook', icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
     )
   },
   {
@@ -220,12 +220,12 @@ export default function Sidebar() {
 
 
         <Link href="/" className="flex flex-col items-center gap-1 group">
-          <h1 className="text-lg font-display font-bold flex items-center justify-center gap-1.5 tracking-tight text-[var(--text-primary)]">
+          <span className="text-lg font-display font-bold flex items-center justify-center gap-1.5 tracking-tight text-[var(--text-primary)]">
             <span>Felich<span className="text-[var(--brand)]">.dev</span></span>
             <svg className="w-3.5 h-3.5 text-[var(--brand)] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
               <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-          </h1>
+          </span>
         </Link>
 
 
@@ -287,7 +287,7 @@ export default function Sidebar() {
       {/* ── Navigation ────────────────────────────────────────────────── */}
       <nav className="flex-1 space-y-1">
         {navLinks.map((link) => {
-          const isActive = pathname === link.href;
+          const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(`${link.href}/`));
           return (
             <Link
               key={link.href}
@@ -311,7 +311,7 @@ export default function Sidebar() {
       {/* ── Search ─────────────────────────────────────────────────────── */}
       <div className="mt-4 mb-2">
         <button
-          onClick={() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })); }}
+          onClick={() => { window.dispatchEvent(new CustomEvent('open-command-palette')); }}
           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-[var(--text-muted)] border border-[var(--border-default)] bg-[var(--bg-muted)]/30 hover:bg-[var(--bg-muted)] hover:border-[var(--brand)]/40 hover:text-[var(--text-primary)] transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -339,7 +339,7 @@ export default function Sidebar() {
           </Magnetic>
           <Magnetic>
             <a
-              href="https://www.linkedin.com/in/felich-pehagasa-ginting"
+              href="https://www.linkedin.com/in/felich-pehagasa-ginting-b6a8a32a6/"
               target="_blank"
               rel="noopener noreferrer"
               title="LinkedIn Profile"

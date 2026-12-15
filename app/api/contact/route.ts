@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { RateLimiterMemory } from 'rate-limiter-flexible';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/lib/firebase-admin';
 import { getDb } from '@/lib/firebase';
+import { getClientIp } from '@/lib/api-utils';
+import { createRateLimiter } from '@/lib/rate-limit';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_NAME = 100;
+const MAX_EMAIL = 320;
+const MAX_MESSAGE = 2000;
+const MAX_META = 80;
 
-const rateLimiter = new RateLimiterMemory({
+const rateLimiter = createRateLimiter({
+  prefix: 'contact',
   points: 5,
-  duration: 60,
+  durationSeconds: 60,
 });
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     try {
-      await rateLimiter.consume(ip);
+      await rateLimiter.consume(getClientIp(req));
     } catch {
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
@@ -23,15 +28,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, message, inquiryType, budget } = await req.json();
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
+    }
+
+    const { name, email, message, inquiryType, budget } = body;
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof message !== 'string' ||
+      !name.trim() ||
+      !email.trim() ||
+      !message.trim()
+    ) {
       return NextResponse.json(
         { error: 'All fields are required.' },
         { status: 400 }
       );
     }
 
-    if (!EMAIL_REGEX.test(email)) {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanMessage = message.trim();
+
+    if (cleanName.length > MAX_NAME || cleanEmail.length > MAX_EMAIL || cleanMessage.length > MAX_MESSAGE) {
+      return NextResponse.json(
+        { error: 'Input exceeds maximum allowed length.' },
+        { status: 400 }
+      );
+    }
+
+    if (/[\r\n]/.test(cleanEmail) || !EMAIL_REGEX.test(cleanEmail)) {
       return NextResponse.json(
         { error: 'Invalid email address.' },
         { status: 400 }
@@ -41,14 +71,18 @@ export async function POST(req: NextRequest) {
     // ── Persist to Firestore ──────────────────────────────────────────────────
     // Preferred: Admin SDK (bypasses rules; rate limiting happens in this route).
     // Fallback: client SDK — Firestore rules validate the payload client-side.
-    const payload: Record<string, any> = {
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      message: message.trim(),
+    const payload: Record<string, unknown> = {
+      name: cleanName,
+      email: cleanEmail,
+      message: cleanMessage,
       read: false,
     };
-    if (inquiryType) payload.inquiryType = String(inquiryType).trim();
-    if (budget) payload.budget = String(budget).trim();
+    if (typeof inquiryType === 'string' && inquiryType.trim()) {
+      payload.inquiryType = inquiryType.trim().slice(0, MAX_META);
+    }
+    if (typeof budget === 'string' && budget.trim()) {
+      payload.budget = budget.trim().slice(0, MAX_META);
+    }
 
     const adminDb = getAdminDb();
     if (adminDb) {

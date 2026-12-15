@@ -23,8 +23,10 @@ import {
   Copy,
   Check,
   Search,
+  BookOpen,
 } from 'lucide-react';
 import { introAudio } from '@/lib/introAudio';
+import { SITE_PROFILE } from '@/lib/site-profile';
 
 const GithubIcon = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -58,16 +60,17 @@ const staticCommands: Command[] = [
   { id: 'about', label: 'About', description: 'Career, education & story', icon: <User size={16} />, href: '/about', category: 'Navigation' },
   { id: 'achievements', label: 'Achievements', icon: <Trophy size={16} />, href: '/achievements', category: 'Navigation' },
   { id: 'projects', label: 'Projects', description: 'Browse all projects', icon: <Package size={16} />, href: '/projects', category: 'Navigation' },
+  { id: 'blog', label: 'Blog', description: 'Technical articles & engineering notes', icon: <BookOpen size={16} />, href: '/blog', category: 'Navigation' },
   { id: 'dashboard', label: 'Dashboard', description: 'GitHub stats & activity', icon: <BarChart2 size={16} />, href: '/dashboard', category: 'Navigation' },
   { id: 'contact', label: 'Contact', description: 'Send a message', icon: <Mail size={16} />, href: '/contact', category: 'Navigation' },
   { id: 'guestbook', label: 'Guestbook', icon: <FileEdit size={16} />, href: '/guestbook', category: 'Navigation' },
   { id: 'uses', label: 'Uses', description: 'My tools & setup', icon: <Wrench size={16} />, href: '/uses', category: 'Navigation' },
   { id: 'links', label: 'Links', icon: <Link2 size={16} />, href: '/links', category: 'Navigation' },
   // Social
-  { id: 'github', label: 'GitHub', description: 'felichpehagasaginting-code', icon: <GithubIcon size={16} />, href: 'https://github.com/felichpehagasaginting-code', category: 'Social', external: true, keywords: ['code', 'repo'] },
-  { id: 'instagram', label: 'Instagram', description: '@fel.comp', icon: <InstagramIcon size={16} />, href: 'https://www.instagram.com/fel.comp', category: 'Social', external: true },
-  { id: 'linkedin', label: 'LinkedIn', description: 'Connect professionally', icon: <LinkedinIcon size={16} />, href: 'https://www.linkedin.com/in/felich-pehagasa-ginting', category: 'Social', external: true },
-  { id: 'email-open', label: 'Send Email', description: 'felichpehagasaginting@gmail.com', icon: <Mail size={16} />, href: 'mailto:felichpehagasaginting@gmail.com', category: 'Social', external: true },
+  { id: 'github', label: 'GitHub', description: SITE_PROFILE.githubHandle, icon: <GithubIcon size={16} />, href: SITE_PROFILE.github, category: 'Social', external: true, keywords: ['code', 'repo'] },
+  { id: 'instagram', label: 'Instagram', description: SITE_PROFILE.instagramHandle, icon: <InstagramIcon size={16} />, href: SITE_PROFILE.instagram, category: 'Social', external: true },
+  { id: 'linkedin', label: 'LinkedIn', description: 'Connect professionally', icon: <LinkedinIcon size={16} />, href: SITE_PROFILE.linkedin, category: 'Social', external: true },
+  { id: 'email-open', label: 'Send Email', description: SITE_PROFILE.email, icon: <Mail size={16} />, href: `mailto:${SITE_PROFILE.email}`, category: 'Social', external: true },
   // AI
   { id: 'ai-chat', label: 'Chat with Felich AI', description: 'Ask anything about Felich', icon: <Sparkles size={16} className="text-[var(--brand)]" />, category: 'AI', keywords: ['ai', 'chat', 'assistant', 'bot', 'gemini'] },
 ];
@@ -92,12 +95,12 @@ export default function CommandPalette() {
     {
       id: 'copy-email',
       label: 'Copy Email Address',
-      description: 'felichpehagasaginting@gmail.com',
+      description: SITE_PROFILE.email,
       icon: copied ? <Check size={16} className="text-[var(--success)]" /> : <Copy size={16} />,
       category: 'Actions',
       keywords: ['copy', 'email', 'clipboard'],
       action: () => {
-        navigator.clipboard.writeText('felichpehagasaginting@gmail.com').then(() => {
+        navigator.clipboard.writeText(SITE_PROFILE.email).then(() => {
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         });
@@ -221,7 +224,7 @@ export default function CommandPalette() {
           router.push(cmd.href);
         }
       } else if (cmd.id === 'ai-chat') {
-        window.dispatchEvent(new CustomEvent('open-ai-chat'));
+        window.dispatchEvent(new CustomEvent('open-ai-chatbot'));
       }
     },
     [router]

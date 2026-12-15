@@ -30,7 +30,7 @@ export default function DynamicClientComponents() {
       setShouldLoadChatbot(true);
     };
 
-    document.addEventListener('open-ai-chatbot', openChatbot);
+    window.addEventListener('open-ai-chatbot', openChatbot);
 
     const idleId =
       'requestIdleCallback' in window
@@ -44,7 +44,7 @@ export default function DynamicClientComponents() {
           }, 1000);
 
     return () => {
-      document.removeEventListener('open-ai-chatbot', openChatbot);
+      window.removeEventListener('open-ai-chatbot', openChatbot);
       if ('cancelIdleCallback' in window && typeof idleId === 'number') {
         window.cancelIdleCallback(idleId);
       } else {

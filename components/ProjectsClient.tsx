@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import Reveal from '@/components/Reveal';
@@ -13,6 +14,8 @@ import { safeViewTransition } from '@/lib/viewTransitions';
 import { introAudio } from '@/lib/introAudio';
 import { toYouTubeThumbnail } from '@/lib/projects';
 import { ProjectCover, ProjectGallery, ProjectVideo } from '@/components/ProjectMedia';
+import { useFocusTrap } from '@/lib/useFocusTrap';
+import { useLenis } from '@/components/SmoothScroll';
 
 const projectTypes = ['All', 'Web', 'Mobile', 'IoT'];
 const projectCategories = ['All', 'Personal Project', 'Freelance'];
@@ -115,6 +118,7 @@ function ProjectLikeButton({ slug }: { slug: string }) {
 /* ── Main Component ──────────────────────────────────────────────────── */
 export default function ProjectsClient({ projects }: { projects: any[] }) {
   const { t } = useTranslation();
+  const searchParams = useSearchParams();
   const [activeType, setActiveType] = useState('All');
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeTech, setActiveTech] = useState('All Tech');
@@ -122,6 +126,16 @@ export default function ProjectsClient({ projects }: { projects: any[] }) {
   const [selectedProject, setSelectedProject] = useState<any | null>(null);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
   const [hasMounted, setHasMounted] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const { stopScroll, startScroll } = useLenis();
+
+  useFocusTrap(modalRef, Boolean(selectedProject));
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    stopScroll();
+    return () => startScroll();
+  }, [selectedProject, stopScroll, startScroll]);
 
   useEffect(() => {
     setHasMounted(true);
@@ -142,6 +156,7 @@ export default function ProjectsClient({ projects }: { projects: any[] }) {
 
   const openProjectModal = useCallback((project: any) => {
     introAudio.playTick(1.0);
+    setModalTab('overview');
     safeViewTransition(() => {
       setSelectedProject(project);
     });
@@ -153,6 +168,19 @@ export default function ProjectsClient({ projects }: { projects: any[] }) {
       setSelectedProject(null);
     });
   }, []);
+
+  // Auto-open modal when navigated with ?slug=... (e.g. from homepage FeaturedProjects)
+  useEffect(() => {
+    const slugParam = searchParams?.get('slug');
+    if (!slugParam) return;
+    const found = projects.find(
+      (p) => p.slug === slugParam || p.title?.toLowerCase().replace(/\s+/g, '-') === slugParam
+    );
+    if (found) {
+      setModalTab('overview');
+      setSelectedProject(found);
+    }
+  }, [searchParams, projects]);
 
   // Event listener for opening project modal from AIChatbot or external triggers
   useEffect(() => {
@@ -598,6 +626,11 @@ export default function ProjectsClient({ projects }: { projects: any[] }) {
               />
               
               <motion.div
+                ref={modalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedProject.title}
+                data-lenis-prevent
                 key={`modal-card-${selectedProject.slug || selectedProject.title}`}
                 initial={{ opacity: 0, scale: 0.97, y: 16 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}

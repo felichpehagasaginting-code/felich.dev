@@ -18,6 +18,7 @@ vi.mock('@/lib/admin-auth', () => ({
 
 const mockGet = vi.fn();
 const mockSet = vi.fn(() => Promise.resolve());
+const mockCreate = vi.fn(() => Promise.resolve());
 const mockAddDoc = vi.fn();
 const mockWhere = vi.fn();
 const mockCollection = vi.fn();
@@ -86,8 +87,16 @@ describe('Admin projects API', () => {
     expect(data.error).toMatch(/Title|Validation/i);
   }, 15000);
 
+  it('GET ?all=1 menolak tanpa auth admin (bukan bypass)', async () => {
+    mockVerifyAdmin.mockResolvedValueOnce({ ok: false, error: 'Unauthorized', status: 401, code: 'token-invalid' });
+    const res = await GET(req({}, 'all=1'));
+    const data = await res.json();
+    expect(res.status).toBe(401);
+    expect(data.code).toBe('token-invalid');
+  }, 15000);
+
   it('POST membuat dokumen baru (201)', async () => {
-    const docRef = { get: vi.fn(() => Promise.resolve({ exists: false })), set: mockSet };
+    const docRef = { get: vi.fn(() => Promise.resolve({ exists: false })), set: mockSet, create: mockCreate };
     mockCollection.mockReturnValue({ doc: () => docRef });
     const res = await POST(
       req({ title: 'StackWay', description: 'Platform edukasi', status: 'draft' })
@@ -95,11 +104,12 @@ describe('Admin projects API', () => {
     const data = await res.json();
     expect(res.status).toBe(201);
     expect(data.slug).toBe('stackway');
-    expect(mockSet).toHaveBeenCalled();
+    expect(mockCreate).toHaveBeenCalled();
   }, 15000);
 
-  it('POST 409 bila slug sudah dipakai', async () => {
-    const docRef = { get: vi.fn(() => Promise.resolve({ exists: true })), set: mockSet };
+  it('POST 409 bila slug sudah dipakai (atomic ALREADY_EXISTS)', async () => {
+    const conflictErr = Object.assign(new Error('ALREADY_EXISTS'), { code: 6 });
+    const docRef = { create: vi.fn(() => Promise.reject(conflictErr)), set: mockSet };
     mockCollection.mockReturnValue({ doc: () => docRef });
     const res = await POST(req({ title: 'StackWay', description: 'd' }));
     expect(res.status).toBe(409);

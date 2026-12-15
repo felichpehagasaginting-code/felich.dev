@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/lib/firebase', () => ({
@@ -32,6 +32,7 @@ describe('useProjectLikes', () => {
   it('returns the expected API shape', async () => {
     const { useProjectLikes } = await import('@/lib/useProjectLikes');
     const { result } = renderHook(() => useProjectLikes('test-project'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current).toHaveProperty('likes');
     expect(result.current).toHaveProperty('hasLiked');
     expect(result.current).toHaveProperty('loading');
@@ -42,6 +43,7 @@ describe('useProjectLikes', () => {
     localStorage.setItem('liked_project_test-project', 'true');
     const { useProjectLikes } = await import('@/lib/useProjectLikes');
     const { result } = renderHook(() => useProjectLikes('test-project'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.hasLiked).toBe(true);
   });
 
@@ -50,6 +52,10 @@ describe('useProjectLikes', () => {
     const { useProjectLikes } = await import('@/lib/useProjectLikes');
     const { result: resultA } = renderHook(() => useProjectLikes('project-a'));
     const { result: resultB } = renderHook(() => useProjectLikes('project-b'));
+    await waitFor(() => {
+      expect(resultA.current.loading).toBe(false);
+      expect(resultB.current.loading).toBe(false);
+    });
     expect(resultA.current.hasLiked).toBe(true);
     expect(resultB.current.hasLiked).toBe(false);
   });

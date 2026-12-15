@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Software Engineer specializing in AI Engineering and FinTech solutions.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0F0F0F',
-    theme_color: '#0F0F0F',
+    background_color: '#EAF4CE',
+    theme_color: '#EAF4CE',
     icons: [
       {
         src: '/icon',

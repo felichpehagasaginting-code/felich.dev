@@ -16,16 +16,29 @@ export function useAuth(): UseAuthReturn {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let unsub: () => void;
+    let active = true;
+    let unsub: (() => void) | undefined;
     (async () => {
-      const auth = await getAuth();
-      const { onAuthStateChanged } = await import('firebase/auth');
-      unsub = onAuthStateChanged(auth, (currentUser: User | null) => {
-        setUser(currentUser);
-        setLoading(false);
-      });
+      try {
+        const auth = await getAuth();
+        if (!active) return;
+        const { onAuthStateChanged } = await import('firebase/auth');
+        if (!active) return;
+        unsub = onAuthStateChanged(auth, (currentUser: User | null) => {
+          if (active) {
+            setUser(currentUser);
+            setLoading(false);
+          }
+        });
+      } catch (error) {
+        console.error('Auth listener init error:', error);
+        if (active) setLoading(false);
+      }
     })();
-    return () => unsub?.();
+    return () => {
+      active = false;
+      unsub?.();
+    };
   }, []);
 
   const signInWithGoogle = async () => {

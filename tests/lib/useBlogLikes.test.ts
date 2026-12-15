@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/lib/firebase', () => ({
@@ -32,6 +32,7 @@ describe('useBlogLikes', () => {
   it('returns the expected API shape', async () => {
     const { useBlogLikes } = await import('@/lib/useBlogLikes');
     const { result } = renderHook(() => useBlogLikes('test-slug'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current).toHaveProperty('likes');
     expect(result.current).toHaveProperty('hasLiked');
     expect(result.current).toHaveProperty('loading');
@@ -42,7 +43,10 @@ describe('useBlogLikes', () => {
   it('sets localStorage on toggle', async () => {
     const { useBlogLikes } = await import('@/lib/useBlogLikes');
     const { result } = renderHook(() => useBlogLikes('test-slug'));
-    result.current.toggleLike();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => {
+      result.current.toggleLike();
+    });
     expect(localStorage.getItem('liked_blog_test-slug')).toBe('true');
   });
 
@@ -50,6 +54,7 @@ describe('useBlogLikes', () => {
     localStorage.setItem('liked_blog_test-slug', 'true');
     const { useBlogLikes } = await import('@/lib/useBlogLikes');
     const { result } = renderHook(() => useBlogLikes('test-slug'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.hasLiked).toBe(true);
   });
 });

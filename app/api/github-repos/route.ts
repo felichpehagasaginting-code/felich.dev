@@ -15,8 +15,8 @@ export async function GET() {
     }
 
     const response = await fetch(
-      `https://api.github.com/users/${username}/repos?sort=updated&per_page=100`,
-      { headers, next: { revalidate: 3600 } }
+      `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`,
+      { headers, signal: AbortSignal.timeout(10_000), next: { revalidate: 3600 } }
     );
 
     if (!response.ok) {
@@ -25,8 +25,8 @@ export async function GET() {
 
     const repos = await response.json();
     return NextResponse.json(repos);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Failed to fetch GitHub repos:', error);
-    return NextResponse.json({ error: error.message || 'Unknown error' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch GitHub repositories' }, { status: 500 });
   }
 }

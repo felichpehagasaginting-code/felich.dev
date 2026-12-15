@@ -1,11 +1,13 @@
 import { NextRequest } from 'next/server';
-import { RateLimiterMemory } from 'rate-limiter-flexible';
+import { getClientIp } from '@/lib/api-utils';
+import { createRateLimiter } from '@/lib/rate-limit';
 
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent';
 
-const rateLimiter = new RateLimiterMemory({
+const rateLimiter = createRateLimiter({
+  prefix: 'chat',
   points: 20,
-  duration: 60,
+  durationSeconds: 60,
 });
 
 const MAX_MESSAGES = 10;
@@ -48,9 +50,10 @@ Here's everything you know about Felich:
 - Various full-stack web applications for clients
 
 ## Contact & Social
-- Email: felichpehagasaginting@gmail.com
+- Email: felichpehagasa@gmail.com
+- WhatsApp: +6282386526982
 - GitHub: github.com/felichpehagasaginting-code
-- LinkedIn: linkedin.com/in/felich-pehagasa-ginting
+- LinkedIn: linkedin.com/in/felich-pehagasa-ginting-b6a8a32a6
 - Instagram: @fel.comp
 - Portfolio URL: felich.dev
 
@@ -77,9 +80,8 @@ Never make up information. If a question is off-topic, politely redirect to Feli
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     try {
-      await rateLimiter.consume(ip);
+      await rateLimiter.consume(getClientIp(req));
     } catch {
       return new Response(JSON.stringify({ error: 'Too many requests. Please try again later.' }), {
         status: 429,
@@ -170,9 +172,12 @@ export async function POST(req: NextRequest) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
 
-    const response = await fetch(`${GEMINI_API_URL}?key=${apiKey}&alt=sse`, {
+    const response = await fetch(`${GEMINI_API_URL}?alt=sse`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: JSON.stringify(requestBody),
       signal: controller.signal,
     }).catch((err) => {
@@ -185,7 +190,7 @@ export async function POST(req: NextRequest) {
       const errText = await response.text();
       console.error(`Gemini API error (${response.status}):`, errText);
       return new Response(
-        JSON.stringify({ error: `Gemini error: ${response.status}`, detail: errText }),
+        JSON.stringify({ error: 'Upstream AI service error. Please try again shortly.' }),
         { status: 502, headers: { 'Content-Type': 'application/json' } }
       );
     }

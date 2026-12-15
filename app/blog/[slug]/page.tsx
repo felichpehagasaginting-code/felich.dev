@@ -4,13 +4,14 @@ import matter from 'gray-matter';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import { Metadata } from 'next';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 import PageTransition from '@/components/PageTransition';
 import Link from 'next/link';
 import BlogViewCounterWrapper from '@/components/BlogViewCounterWrapper';
 import BlogLikeButton from '@/components/BlogLikeButton';
-import ScrollProgressBar from '@/components/ScrollProgressBar';
-import Script from 'next/script';
 import { absoluteUrl, createMetadata } from '@/lib/seo';
+import { isSafeSlug } from '@/lib/api-utils';
+import { getPosts, urlFor } from '@/lib/sanity';
 import { 
   MdxH1, MdxH2, MdxH3, MdxP, MdxUl, MdxLi, 
   MdxA, MdxStrong, MdxBlockquote, MdxCode, MdxPre,
@@ -40,7 +41,10 @@ const componentsMap = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost({ slug });
+  const post = await getPost({ slug });
+  if (!post) {
+    return createMetadata({ title: 'Post Not Found', path: `/blog/${slug}`, noIndex: true });
+  }
   return createMetadata({
     title: post.frontMatter.title,
     description: post.frontMatter.description,
@@ -53,22 +57,68 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export async function generateStaticParams() {
-  const files = fs.readdirSync(path.join(process.cwd(), 'content', 'blog'));
+  const blogDir = path.join(process.cwd(), 'content', 'blog');
+  if (!fs.existsSync(blogDir)) return [];
+  const files = fs.readdirSync(blogDir).filter((f) => f.endsWith('.mdx'));
   return files.map((filename) => ({
-    slug: filename.replace('.mdx', ''),
+    slug: filename.replace(/\.mdx$/, ''),
   }));
 }
 
-function getPost({ slug }: { slug: string }) {
-  const filePath = path.join(process.cwd(), 'content', 'blog', `${slug}.mdx`);
-  const markdownFile = fs.readFileSync(filePath, 'utf-8');
-  const { data: frontMatter, content } = matter(markdownFile);
-  return { frontMatter, content };
+interface BlogFrontMatter {
+  title?: string;
+  description?: string;
+  date?: string;
+  updated?: string;
+  image?: string;
+  topics?: string[];
+}
+
+async function getPost({ slug }: { slug: string }): Promise<{ frontMatter: BlogFrontMatter; content: string } | null> {
+  if (!isSafeSlug(slug)) return null;
+
+  const blogDir = path.resolve(process.cwd(), 'content', 'blog');
+  const filePath = path.resolve(blogDir, `${slug}.mdx`);
+  if (!filePath.startsWith(blogDir + path.sep)) return null;
+
+  if (fs.existsSync(filePath)) {
+    const markdownFile = fs.readFileSync(filePath, 'utf-8');
+    const { data: frontMatter, content } = matter(markdownFile);
+    return { frontMatter, content };
+  }
+
+  if (process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) {
+    try {
+      const remotePosts = await getPosts();
+      const match = remotePosts.find((p: { slug?: string }) => p.slug === slug);
+      if (match) {
+        const image = match.mainImage ? urlFor(match.mainImage).width(1200).url() : undefined;
+        return {
+          frontMatter: {
+            title: match.title,
+            date: match.date,
+            description: match.description,
+            topics: match.topics,
+            image,
+          },
+          content: match.description || '',
+        };
+      }
+    } catch (err) {
+      console.error('Sanity fallback error for post:', err);
+    }
+  }
+
+  return null;
 }
 
 export default async function Post({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { frontMatter, content } = getPost({ slug });
+  const post = await getPost({ slug });
+  if (!post) {
+    notFound();
+  }
+  const { frontMatter, content } = post;
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -87,12 +137,11 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
 
   return (
     <PageTransition>
-      <Script
+      <script
         id={`blog-post-json-ld-${slug}`}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
-      <ScrollProgressBar />
 
       <article className="max-w-4xl mx-auto py-12 px-6">
         <div className="mb-12">
@@ -113,10 +162,12 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
           </h1>
           
           <div className="flex items-center flex-wrap gap-6 text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] mb-8">
-            <div className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-primary" />
-              {new Date(frontMatter.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </div>
+            {frontMatter.date && (
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-1 rounded-full bg-primary" />
+                {new Date(frontMatter.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </div>
+            )}
             <BlogViewCounterWrapper slug={slug} />
             <div className="flex gap-2">
               {frontMatter.topics?.map((topic: string) => (
@@ -141,14 +192,14 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
             </div>
           )}
 
-          <BlogAudioReader title={frontMatter.title} />
+          <BlogAudioReader title={frontMatter.title ?? slug} />
         </header>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:font-black prose-headings:tracking-tighter prose-p:text-lg prose-p:leading-relaxed prose-blockquote:border-primary prose-blockquote:bg-primary/5 prose-blockquote:py-1 prose-blockquote:rounded-r-2xl">
           <MDXRemote source={content} components={componentsMap} />
         </div>
 
-        <BlogShareBar title={frontMatter.title} slug={slug} />
+        <BlogShareBar title={frontMatter.title ?? slug} slug={slug} />
 
         <BlogLikeButton slug={slug} />
 

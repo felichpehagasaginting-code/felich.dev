@@ -51,10 +51,10 @@ const VFS: Record<string, VFSNode> = {
     type: 'file',
     content: (
       <div className="flex flex-col gap-1">
-        <span>Email: <a href="mailto:hello@felich.dev" className="text-[var(--term-accent)] hover:underline">hello@felich.dev</a></span>
+        <span>Email: <a href="mailto:felichpehagasa@gmail.com" className="text-[var(--term-accent)] hover:underline">felichpehagasa@gmail.com</a></span>
         <span>GitHub: <a href="https://github.com/felichpehagasaginting-code" target="_blank" rel="noopener noreferrer" className="text-[var(--term-accent)] hover:underline">github.com/felichpehagasaginting-code</a></span>
         <span>Instagram: <a href="https://instagram.com/fel.comp" className="text-[var(--term-accent)] hover:underline">@fel.comp</a></span>
-        <span>LinkedIn: <a href="https://linkedin.com/in/felich-pehagasa-ginting" className="text-[var(--term-accent)] hover:underline">Felich Ginting</a></span>
+        <span>LinkedIn: <a href="https://www.linkedin.com/in/felich-pehagasa-ginting-b6a8a32a6/" target="_blank" rel="noopener noreferrer" className="text-[var(--term-accent)] hover:underline">Felich Ginting</a></span>
       </div>
     )
   },
@@ -362,7 +362,7 @@ export default function Terminal() {
         output = (
           <div className="flex flex-col gap-1">
             <span className="text-[var(--term-accent)]">Instagram: <a href="https://instagram.com/fel.comp" className="underline">@fel.comp</a></span>
-            <span className="text-[var(--term-accent)]">LinkedIn: <a href="https://linkedin.com/in/felich-pehagasa-ginting" className="underline">Felich Ginting</a></span>
+            <span className="text-[var(--term-accent)]">LinkedIn: <a href="https://www.linkedin.com/in/felich-pehagasa-ginting-b6a8a32a6/" target="_blank" rel="noopener noreferrer" className="underline">Felich Ginting</a></span>
           </div>
         );
         break;

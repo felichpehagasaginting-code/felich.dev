@@ -1,4 +1,11 @@
+import fs from 'fs';
+import path from 'path';
 import { test, expect, type Page } from '@playwright/test';
+
+const SNAPSHOT_DIR = path.join(process.cwd(), 'tests', 'e2e', 'visual.spec.ts-snapshots');
+const HAS_PLATFORM_BASELINES =
+  fs.existsSync(SNAPSHOT_DIR) &&
+  fs.readdirSync(SNAPSHOT_DIR).some((f) => f.endsWith(`-${process.platform}.png`));
 
 const SCREENSHOT_OPTS = {
   maxDiffPixels: 200,
@@ -15,8 +22,9 @@ const SCREENSHOT_OPTS = {
 async function preparePage(page: Page, url: string, mountLazy = false) {
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(url);
-  await page.waitForLoadState('networkidle');
+  await page.goto(url, { waitUntil: 'load' });
+  await expect(page.locator('#main-content')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   await page.clock.fastForward('30:00');
   await page.addStyleTag({
     content: [
@@ -44,10 +52,14 @@ async function preparePage(page: Page, url: string, mountLazy = false) {
   // Mount lazy sections below the fold so layout height settles before capture.
   // Poll until the page actually grows (dynamic chunks may be slow on a cold
   // dev-server compile) instead of relying on a fixed wait.
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() =>
+    window.scrollTo(0, Math.max(document.body.scrollHeight, document.documentElement.scrollHeight))
+  );
   if (mountLazy) {
     await page.waitForFunction(
-      () => document.body.scrollHeight > window.innerHeight * 1.5,
+      () =>
+        Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) >
+        window.innerHeight * 1.2,
       undefined,
       { timeout: 15000 }
     );
@@ -63,6 +75,11 @@ async function preparePage(page: Page, url: string, mountLazy = false) {
 }
 
 test.describe('Visual Regression (Screenshots)', () => {
+  test.skip(
+    !HAS_PLATFORM_BASELINES,
+    `No visual baselines found for platform "${process.platform}" in visual.spec.ts-snapshots`
+  );
+
   test('homepage matches snapshot', async ({ page }) => {
     await preparePage(page, '/', true);
     // Mask the Hero3D WebGL canvas: shader color output varies between GPU

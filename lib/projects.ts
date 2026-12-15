@@ -121,7 +121,7 @@ const EXTENSIONLESS_CDN_HOSTS = [
 
 export function isAllowedImageUrl(url: string): boolean {
   if (!url) return true; // kosong = opsional, valid
-  if (url.startsWith('/')) return true; // path gambar statis lokal di folder public/
+  if (url.startsWith('/') && !url.startsWith('//')) return true; // path gambar statis lokal di folder public/
   try {
     const u = new URL(url.trim());
     if (u.protocol !== 'https:') return false;
@@ -153,35 +153,65 @@ export interface ProjectValidationError {
   message: string;
 }
 
+const MAX_CONTENT_LENGTH = 50_000;
+
 export function validateProject(input: Partial<Project>): ProjectValidationError[] {
   const errors: ProjectValidationError[] = [];
-  if (!input.title?.trim()) errors.push({ field: 'title', message: 'Title wajib diisi.' });
-  else if (input.title.trim().length > 120) errors.push({ field: 'title', message: 'Title maksimal 120 karakter.' });
-  if (!input.description?.trim()) errors.push({ field: 'description', message: 'Description wajib diisi.' });
-  else if (input.description.trim().length > 500) errors.push({ field: 'description', message: 'Description maksimal 500 karakter.' });
-  if (input.github && !isValidProjectUrl(input.github)) errors.push({ field: 'github', message: 'GitHub harus URL valid.' });
-  if (input.live && !isValidProjectUrl(input.live)) errors.push({ field: 'live', message: 'Live URL harus URL valid.' });
-  if (input.coverImage && !isAllowedImageUrl(input.coverImage))
-    errors.push({
-      field: 'coverImage',
-      message: 'Cover harus URL https dari host gratis (jsDelivr, ImageKit, Cloudinary, Unsplash, Sanity, YouTube thumbnail).',
-    });
-  if (input.gallery) {
-    if (input.gallery.length > 8) errors.push({ field: 'gallery', message: 'Galeri maksimal 8 foto.' });
-    input.gallery.forEach((g, i) => {
-      if (g && !isAllowedImageUrl(g))
-        errors.push({ field: `gallery[${i}]`, message: `Galeri #${i + 1} bukan URL gambar yang diizinkan.` });
-    });
+  const title = typeof input.title === 'string' ? input.title.trim() : '';
+  const description = typeof input.description === 'string' ? input.description.trim() : '';
+
+  if (!title) errors.push({ field: 'title', message: 'Title wajib diisi.' });
+  else if (title.length > 120) errors.push({ field: 'title', message: 'Title maksimal 120 karakter.' });
+
+  if (!description) errors.push({ field: 'description', message: 'Description wajib diisi.' });
+  else if (description.length > 500) errors.push({ field: 'description', message: 'Description maksimal 500 karakter.' });
+
+  if (input.github !== undefined && input.github !== '') {
+    if (typeof input.github !== 'string' || !isValidProjectUrl(input.github))
+      errors.push({ field: 'github', message: 'GitHub harus URL valid.' });
   }
-  if (input.demoVideo) {
-    const yt = parseYouTubeId(input.demoVideo);
-    const plain = isValidProjectUrl(input.demoVideo);
-    if (!yt && !plain)
-      errors.push({ field: 'demoVideo', message: 'Video harus URL YouTube valid (disarankan) atau URL https.' });
+  if (input.live !== undefined && input.live !== '') {
+    if (typeof input.live !== 'string' || !isValidProjectUrl(input.live))
+      errors.push({ field: 'live', message: 'Live URL harus URL valid.' });
   }
-  if (input.date && Number.isNaN(new Date(input.date).getTime()))
-    errors.push({ field: 'date', message: 'Date tidak valid.' });
-  if (input.order !== undefined && (!Number.isFinite(input.order) || input.order < 0 || input.order > 9999))
+  if (input.coverImage !== undefined && input.coverImage !== '') {
+    if (typeof input.coverImage !== 'string' || !isAllowedImageUrl(input.coverImage))
+      errors.push({
+        field: 'coverImage',
+        message: 'Cover harus URL https dari host gratis (jsDelivr, ImageKit, Cloudinary, Unsplash, Sanity, YouTube thumbnail).',
+      });
+  }
+  if (input.gallery !== undefined) {
+    if (!Array.isArray(input.gallery)) {
+      errors.push({ field: 'gallery', message: 'Galeri harus berupa array URL.' });
+    } else {
+      if (input.gallery.length > 8) errors.push({ field: 'gallery', message: 'Galeri maksimal 8 foto.' });
+      input.gallery.forEach((g, i) => {
+        if (g && (typeof g !== 'string' || !isAllowedImageUrl(g)))
+          errors.push({ field: `gallery[${i}]`, message: `Galeri #${i + 1} bukan URL gambar yang diizinkan.` });
+      });
+    }
+  }
+  if (input.demoVideo !== undefined && input.demoVideo !== '') {
+    if (typeof input.demoVideo !== 'string') {
+      errors.push({ field: 'demoVideo', message: 'Video harus berupa string URL.' });
+    } else {
+      const yt = parseYouTubeId(input.demoVideo);
+      const plain = isValidProjectUrl(input.demoVideo);
+      if (!yt && !plain)
+        errors.push({ field: 'demoVideo', message: 'Video harus URL YouTube valid (disarankan) atau URL https.' });
+    }
+  }
+  if (input.content !== undefined) {
+    if (typeof input.content !== 'string') errors.push({ field: 'content', message: 'Content harus berupa teks.' });
+    else if (input.content.length > MAX_CONTENT_LENGTH)
+      errors.push({ field: 'content', message: `Content maksimal ${MAX_CONTENT_LENGTH} karakter.` });
+  }
+  if (input.date !== undefined && input.date !== '') {
+    if (typeof input.date !== 'string' || Number.isNaN(new Date(input.date).getTime()))
+      errors.push({ field: 'date', message: 'Date tidak valid.' });
+  }
+  if (input.order !== undefined && (typeof input.order !== 'number' || !Number.isFinite(input.order) || input.order < 0 || input.order > 9999))
     errors.push({ field: 'order', message: 'Order harus angka 0–9999.' });
   return errors;
 }
@@ -192,19 +222,19 @@ export function normalizeProject(input: Partial<Project> & { title: string }): O
     Array.isArray(v) ? v.map((s) => String(s).trim()).filter(Boolean) : [];
   return {
     title: input.title.trim().slice(0, 120),
-    description: (input.description ?? '').trim().slice(0, 500),
+    description: (typeof input.description === 'string' ? input.description : '').trim().slice(0, 500),
     type: (input.type ?? 'Web') as ProjectType,
     category: (input.category ?? 'Personal Project') as ProjectCategory,
     featured: Boolean(input.featured),
     techStack: list(input.techStack).slice(0, 20),
     features: list(input.features).slice(0, 20),
-    github: (input.github ?? '').trim(),
-    live: (input.live ?? '').trim(),
-    date: input.date ?? new Date().toISOString().slice(0, 10),
-    coverImage: (input.coverImage ?? '').trim(),
+    github: (typeof input.github === 'string' ? input.github : '').trim(),
+    live: (typeof input.live === 'string' ? input.live : '').trim(),
+    date: typeof input.date === 'string' && input.date ? input.date : new Date().toISOString().slice(0, 10),
+    coverImage: (typeof input.coverImage === 'string' ? input.coverImage : '').trim(),
     gallery: list(input.gallery).slice(0, 8),
-    demoVideo: (input.demoVideo ?? '').trim(),
-    content: (input.content ?? '').trim(),
+    demoVideo: (typeof input.demoVideo === 'string' ? input.demoVideo : '').trim(),
+    content: (typeof input.content === 'string' ? input.content : '').trim().slice(0, MAX_CONTENT_LENGTH),
     status: input.status === 'published' ? 'published' : 'draft',
     order: typeof input.order === 'number' && Number.isFinite(input.order) ? Math.min(9999, Math.max(0, Math.floor(input.order))) : 0,
   };

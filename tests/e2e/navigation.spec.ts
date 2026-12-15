@@ -20,8 +20,7 @@ test.describe('Navigation & Core Pages', () => {
   });
 
   test('loading state renders on navigation', async ({ page }) => {
-    await page.goto('/about');
-    await page.waitForLoadState('networkidle');
+    await page.goto('/about', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#main-content h1')).toBeVisible();
   });
 

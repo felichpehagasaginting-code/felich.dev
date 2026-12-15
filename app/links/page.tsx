@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageTransition from '@/components/PageTransition';
 import Image from 'next/image';
+import { useFocusTrap } from '@/lib/useFocusTrap';
+import { useLenis } from '@/components/SmoothScroll';
 import { QrCode, Copy, Check, ExternalLink, Share2, Sparkles, X, MapPin, Globe, Mail, FileText } from 'lucide-react';
 import { introAudio } from '@/lib/introAudio';
 import FelichAvatar from '@/components/FelichAvatar';
@@ -54,7 +56,7 @@ const links = [
   {
     title: 'Email Direct',
     description: 'Direct inquiry for collaborations or internships.',
-    url: 'mailto:felichpehagasaginting@gmail.com',
+    url: 'mailto:felichpehagasa@gmail.com',
     icon: Mail,
     gradient: 'from-red-600 to-rose-700',
   },
@@ -72,6 +74,23 @@ const links = [
 export default function Links() {
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const qrModalRef = useRef<HTMLDivElement>(null);
+  const { stopScroll, startScroll } = useLenis();
+
+  useFocusTrap(qrModalRef, qrModalOpen);
+
+  useEffect(() => {
+    if (!qrModalOpen) return;
+    stopScroll();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQrModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      startScroll();
+    };
+  }, [qrModalOpen, stopScroll, startScroll]);
 
   const copyLink = (e: React.MouseEvent, url: string) => {
     e.preventDefault();
@@ -144,42 +163,38 @@ export default function Links() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="relative group"
+                className={`relative group flex items-center gap-2 p-4 rounded-2xl bg-gradient-to-r ${link.gradient} text-white shadow-md hover:shadow-xl hover:scale-[1.01] transition-all duration-200`}
               >
                 <a
                   href={link.url}
                   target={link.internal ? '_self' : '_blank'}
                   rel="noopener noreferrer"
-                  className={`block p-4 rounded-2xl bg-gradient-to-r ${link.gradient} text-white shadow-md hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200`}
+                  className="flex items-center gap-3.5 flex-1 min-w-0"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0 backdrop-blur-xs">
-                      <link.icon size={22} className="text-white drop-shadow" />
-                    </div>
+                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0 backdrop-blur-xs">
+                    <link.icon size={22} className="text-white drop-shadow" />
+                  </div>
 
-                    <div className="flex-1 min-w-0 pr-2">
+                  <div className="flex-1 min-w-0 pr-2">
+                    <h3 className="font-bold text-sm leading-tight truncate">{link.title}</h3>
+                    <p className="text-[11px] text-white/80 line-clamp-1 leading-snug mt-0.5">{link.description}</p>
+                  </div>
 
-                      <h3 className="font-bold text-sm leading-tight truncate">{link.title}</h3>
-                      <p className="text-[11px] text-white/80 line-clamp-1 leading-snug mt-0.5">{link.description}</p>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      {/* Copy link button */}
-                      <button
-                        onClick={(e) => copyLink(e, link.url)}
-                        className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-all cursor-pointer backdrop-blur-xs"
-                        title="Copy link to clipboard"
-                        aria-label={`Copy link for ${link.title}`}
-                      >
-                        {isCopied ? <Check size={13} className="text-green-300" /> : <Copy size={13} />}
-                      </button>
-
-                      <div className="p-2 text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform">
-                        <ExternalLink size={14} />
-                      </div>
-                    </div>
+                  <div className="p-2 text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform flex-shrink-0">
+                    <ExternalLink size={14} />
                   </div>
                 </a>
+
+                {/* Copy link button as sibling (avoids interactive-inside-anchor WCAG violation) */}
+                <button
+                  type="button"
+                  onClick={(e) => copyLink(e, link.url)}
+                  className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-all cursor-pointer backdrop-blur-xs flex-shrink-0"
+                  title="Copy link to clipboard"
+                  aria-label={`Copy link for ${link.title}`}
+                >
+                  {isCopied ? <Check size={13} className="text-green-300" /> : <Copy size={13} />}
+                </button>
               </motion.div>
             );
           })}
@@ -198,6 +213,11 @@ export default function Links() {
               />
 
               <motion.div
+                ref={qrModalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="qr-modal-title"
+                data-lenis-prevent
                 initial={{ opacity: 0, scale: 0.95, y: 15 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -207,12 +227,14 @@ export default function Links() {
                   <div className="flex items-center gap-2 text-left">
                     <QrCode size={18} className="text-[var(--brand)]" />
                     <div>
-                      <h3 className="font-display font-bold text-sm text-[var(--text-primary)]">Felich Bio Card</h3>
+                      <h3 id="qr-modal-title" className="font-display font-bold text-sm text-[var(--text-primary)]">Felich Bio Card</h3>
                       <p className="text-[10px] font-mono text-[var(--text-muted)]">Scan with smartphone camera</p>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setQrModalOpen(false)}
+                    aria-label="Close QR code modal"
                     className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-muted)]"
                   >
                     <X size={16} />

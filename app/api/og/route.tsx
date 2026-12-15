@@ -46,10 +46,10 @@ const THEME_PALETTE: Record<ThemeKey, {
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const title = searchParams.get('title') || 'Felich Portfolio';
-    const description = searchParams.get('description') || 'Software Engineer | AI & FinTech';
-    const type = searchParams.get('type') || 'page'; // blog, project, page
-    const category = searchParams.get('category') || '';
+    const title = (searchParams.get('title') || 'Felich Portfolio').slice(0, 120);
+    const description = (searchParams.get('description') || 'Software Engineer | AI & FinTech').slice(0, 240);
+    const type = (searchParams.get('type') || 'page').slice(0, 24); // blog, project, page
+    const category = (searchParams.get('category') || '').slice(0, 40);
     const themeParam = searchParams.get('theme') as ThemeKey | null;
     const theme = THEME_PALETTE[themeParam as ThemeKey] ? (themeParam as ThemeKey) : 'noir';
     const palette = THEME_PALETTE[theme];

@@ -36,6 +36,7 @@ async function getSpotifyAccessToken(
       grant_type: 'refresh_token',
       refresh_token: refreshToken,
     }),
+    signal: AbortSignal.timeout(8_000),
     cache: 'no-store',
   });
 
@@ -84,6 +85,7 @@ export async function GET() {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
+      signal: AbortSignal.timeout(8_000),
       cache: 'no-store',
     });
 
@@ -94,6 +96,7 @@ export async function GET() {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
+        signal: AbortSignal.timeout(8_000),
         cache: 'no-store',
       });
 
@@ -163,7 +166,7 @@ export async function GET() {
       isSimulated: false
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Failed to fetch Spotify data:', error);
     // Dynamic simulated fallback in case of exceptions/connection errors
     const durationMs = 260000;
@@ -178,7 +181,6 @@ export async function GET() {
       progressMs,
       durationMs,
       isSimulated: true,
-      error: error.message || 'Unknown server error'
     });
   }
 }

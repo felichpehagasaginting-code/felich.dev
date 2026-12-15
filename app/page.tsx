@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
-import Script from 'next/script';
 import PageTransition from '@/components/PageTransition';
 import Hero from '@/components/home/Hero';
 import StatsBand from '@/components/home/StatsBand';
@@ -12,22 +11,16 @@ import BlogTeaser from '@/components/home/BlogTeaser';
 import ShortcutHint from '@/components/home/ShortcutHint';
 import SectionBeam from '@/components/home/SectionBeam';
 import InteractiveGridCanvas from '@/components/home/InteractiveGridCanvas';
+import { getProjectsMerged } from '@/lib/projects-server';
+import { SITE_PROFILE } from '@/lib/site-profile';
 
-export default function Home() {
-  // Read projects MDX (featured-first for the home teaser)
+export default async function Home() {
+  // Merged projects (Firestore + MDX fallback) so featured items stay consistent with /projects
   let projects: any[] = [];
   try {
-    const projectDir = path.join(process.cwd(), 'content', 'projects');
-    if (fs.existsSync(projectDir)) {
-      projects = fs.readdirSync(projectDir).map((filename) => {
-        const markdownWithMeta = fs.readFileSync(path.join(projectDir, filename), 'utf-8');
-        const { data: frontMatter } = matter(markdownWithMeta);
-        return { slug: filename.replace('.mdx', ''), ...frontMatter };
-      });
-      projects.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
-    }
+    projects = await getProjectsMerged({ publishedOnly: true });
   } catch (error) {
-    console.error('Error fetching projects MDX:', error);
+    console.error('Error fetching projects:', error);
   }
 
   // Read blog MDX (latest-first for the home teaser)
@@ -35,37 +28,40 @@ export default function Home() {
   try {
     const blogDir = path.join(process.cwd(), 'content', 'blog');
     if (fs.existsSync(blogDir)) {
-      posts = fs.readdirSync(blogDir).map((filename) => {
-        const markdownWithMeta = fs.readFileSync(path.join(blogDir, filename), 'utf-8');
-        const { data: frontMatter } = matter(markdownWithMeta);
-        return { slug: filename.replace('.mdx', ''), frontMatter };
-      });
+      posts = fs
+        .readdirSync(blogDir)
+        .filter((f) => f.endsWith('.mdx'))
+        .map((filename) => {
+          const markdownWithMeta = fs.readFileSync(path.join(blogDir, filename), 'utf-8');
+          const { data: frontMatter } = matter(markdownWithMeta);
+          return { slug: filename.replace(/\.mdx$/, ''), frontMatter };
+        });
       posts.sort((a, b) => new Date(b.frontMatter.date || 0).getTime() - new Date(a.frontMatter.date || 0).getTime());
     }
   } catch (error) {
     console.error('Error fetching blog MDX:', error);
   }
 
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE_PROFILE.handle,
+    url: SITE_PROFILE.site,
+    jobTitle: 'Software Engineer & Open-Source Contributor',
+    knowsAbout: ['AI Engineering', 'FinTech', 'Next.js', 'TypeScript', 'Machine Learning', 'Open-Source Systems'],
+    sameAs: [
+      SITE_PROFILE.github,
+      SITE_PROFILE.linkedin,
+      SITE_PROFILE.instagram,
+    ],
+  };
+
   return (
     <PageTransition>
-      <Script
+      <script
         id="structured-data"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Person',
-            name: 'Felich',
-            url: 'https://felich.dev',
-            jobTitle: 'Software Engineer & Open-Source Contributor',
-            knowsAbout: ['AI Engineering', 'FinTech', 'Next.js', 'TypeScript', 'Machine Learning', 'Open-Source Systems'],
-            sameAs: [
-              'https://github.com/felichpehagasaginting-code',
-              'https://www.linkedin.com/in/felich-pehagasa-ginting-b6a8a32a6/',
-              'https://www.instagram.com/fel.comp',
-            ],
-          }),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
       <div className="relative">
         <InteractiveGridCanvas />

@@ -533,6 +533,9 @@ function DockerShape({ isMobile, color }: { isMobile: boolean; color: string }) 
     { pos: [0, 0.55, 0], scale: 1 }
   ], []);
 
+  const edgeBoxGeo = useMemo(() => new THREE.BoxGeometry(0.55, 0.32, 0.5), []);
+  useEffect(() => () => edgeBoxGeo.dispose(), [edgeBoxGeo]);
+
   useFrame((state) => {
     if (!groupRef.current) return;
     const time = state.clock.getElapsedTime();
@@ -561,7 +564,7 @@ function DockerShape({ isMobile, color }: { isMobile: boolean; color: string }) 
             
             {/* Glowing Wireframe Edges */}
             <lineSegments>
-              <edgesGeometry args={[new THREE.BoxGeometry(0.55, 0.32, 0.5)]} />
+              <edgesGeometry args={[edgeBoxGeo]} />
               <lineBasicMaterial color="#ffffff" transparent opacity={0.6} />
             </lineSegments>
           </group>
@@ -1262,40 +1265,47 @@ export default function Hero3D() {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || prefersReducedMotion || !isVisible) return;
 
     let current = 0;
     let target = 0;
-    let rafId: number;
-
-    const onScroll = () => {
-      const rect = el.getBoundingClientRect();
-      const winH = window.innerHeight;
-      const total = rect.height + winH;
-      target = Math.max(0, Math.min(1, (winH - rect.top) / total));
-    };
+    let rafId: number | null = null;
 
     const tick = () => {
       current += (target - current) * 0.08;
-      if (Math.abs(current - target) < 0.001) current = target;
+      const done = Math.abs(current - target) < 0.001;
+      if (done) current = target;
       if (groupRef.current) {
         groupRef.current.rotation.y = current * Math.PI * 1.5;
         groupRef.current.rotation.x = current * Math.PI / 6;
         const s = isMobile ? 0.6 - current * 0.2 : 0.85 - current * 0.3;
         groupRef.current.scale.set(s, s, s);
       }
-      rafId = requestAnimationFrame(tick);
+      if (!done) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const onScroll = () => {
+      const rect = el.getBoundingClientRect();
+      const winH = window.innerHeight;
+      const total = rect.height + winH;
+      target = Math.max(0, Math.min(1, (winH - rect.top) / total));
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    rafId = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [isMobile]);
+  }, [isMobile, isVisible, prefersReducedMotion]);
 
   return (
     <div ref={containerRef} className="w-full h-[360px] sm:h-[420px] md:h-[520px] relative pointer-events-auto interactive-element cursor-grab active:cursor-grabbing">

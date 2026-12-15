@@ -1,21 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { RateLimiterMemory } from 'rate-limiter-flexible';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/lib/firebase-admin';
+import { getClientIp, isSafeSlug } from '@/lib/api-utils';
+import { createRateLimiter } from '@/lib/rate-limit';
 
 const ALLOWED_COLLECTIONS = new Set(['blog_views', 'blog_likes', 'project_likes', 'page_views']);
-const SLUG_MAX_LENGTH = 100;
 
-const rateLimiter = new RateLimiterMemory({
+const rateLimiter = createRateLimiter({
+  prefix: 'counters',
   points: 30,
-  duration: 60,
+  durationSeconds: 60,
 });
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     try {
-      await rateLimiter.consume(ip);
+      await rateLimiter.consume(getClientIp(req));
     } catch {
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
@@ -27,9 +27,7 @@ export async function POST(req: NextRequest) {
     if (
       typeof collection !== 'string' ||
       !ALLOWED_COLLECTIONS.has(collection) ||
-      typeof slug !== 'string' ||
-      !slug ||
-      slug.length > SLUG_MAX_LENGTH
+      !isSafeSlug(slug)
     ) {
       return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
     }

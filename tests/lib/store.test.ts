@@ -4,7 +4,6 @@ import { useLayoutStore } from '@/lib/store';
 describe('useLayoutStore (zustand)', () => {
   beforeEach(() => {
     useLayoutStore.setState({
-      isSidebar: true,
       language: 'en',
       theme: 'vanilla',
       mobileMenuOpen: false,
@@ -14,17 +13,9 @@ describe('useLayoutStore (zustand)', () => {
 
   it('initializes with default values', () => {
     const state = useLayoutStore.getState();
-    expect(state.isSidebar).toBe(true);
     expect(state.language).toBe('en');
     expect(state.theme).toBe('vanilla');
     expect(state.mobileMenuOpen).toBe(false);
-  });
-
-  it('toggleLayout flips isSidebar', () => {
-    useLayoutStore.getState().toggleLayout();
-    expect(useLayoutStore.getState().isSidebar).toBe(false);
-    useLayoutStore.getState().toggleLayout();
-    expect(useLayoutStore.getState().isSidebar).toBe(true);
   });
 
   it('toggleLanguage cycles through languages', () => {
@@ -70,17 +61,15 @@ describe('useLayoutStore (zustand)', () => {
     expect(useLayoutStore.getState().language).toBe('en');
   });
 
-  it('persists theme, isSidebar and language to localStorage', () => {
+  it('persists theme and language to localStorage', () => {
     useLayoutStore.getState().setLanguage('id');
-    useLayoutStore.getState().toggleLayout();
-    useLayoutStore.getState().setTheme('vanilla');
+    useLayoutStore.getState().setTheme('noir');
     const persisted = localStorage.getItem('felich-portfolio-layout');
     expect(persisted).not.toBeNull();
     if (persisted) {
       const parsed = JSON.parse(persisted);
       expect(parsed.state.language).toBe('id');
-      expect(parsed.state.isSidebar).toBe(false);
-      expect(parsed.state.theme).toBe('vanilla');
+      expect(parsed.state.theme).toBe('noir');
     }
   });
 });

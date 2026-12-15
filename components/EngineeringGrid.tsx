@@ -1,35 +1,40 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
 export default function EngineeringGrid() {
+  const prefersReducedMotion = useReducedMotion();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
   const springX = useSpring(mouseX, { stiffness: 50, damping: 20 });
   const springY = useSpring(mouseY, { stiffness: 50, damping: 20 });
+  const glowBackground = useMotionTemplate`radial-gradient(600px circle at ${springX}px ${springY}px, var(--brand-bg), transparent 40%)`;
 
   const [showGlow, setShowGlow] = useState(false);
 
   useEffect(() => {
+    const checkDevice = () => {
+      setShowGlow(!prefersReducedMotion && window.innerWidth >= 1024 && !('ontouchstart' in window));
+    };
+
+    checkDevice();
+    window.addEventListener('resize', checkDevice);
+    return () => {
+      window.removeEventListener('resize', checkDevice);
+    };
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!showGlow) return;
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
     };
-
-    const checkDevice = () => {
-      setShowGlow(window.innerWidth >= 1024 && !('ontouchstart' in window));
-    };
-
-    checkDevice();
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('resize', checkDevice);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('resize', checkDevice);
-    };
-  }, [mouseX, mouseY]);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [showGlow, mouseX, mouseY]);
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden opacity-25">
@@ -50,12 +55,7 @@ export default function EngineeringGrid() {
       {showGlow && (
         <motion.div
           className="absolute inset-0 z-10"
-          style={{
-            background: `radial-gradient(600px circle at var(--x) var(--y), var(--brand-bg), transparent 40%)`,
-            // @ts-ignore
-            '--x': springX,
-            '--y': springY,
-          }}
+          style={{ background: glowBackground }}
         />
       )}
 

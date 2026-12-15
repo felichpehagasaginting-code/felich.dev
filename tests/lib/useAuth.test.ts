@@ -1,4 +1,4 @@
-import { renderHook, act, cleanup } from '@testing-library/react';
+import { renderHook, act, cleanup, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const mockAuth = {
@@ -7,33 +7,38 @@ const mockAuth = {
   currentUser: null,
 };
 
+const mockSetCustomParameters = vi.fn();
+const mockOnAuthStateChanged = vi.fn((_auth: any, cb: (user: any) => void) => {
+  cb(null);
+  return vi.fn();
+});
+const mockSignInWithPopup = vi.fn(() =>
+  Promise.resolve({
+    user: {
+      uid: 'mock-uid',
+      displayName: 'Test User',
+      email: 'test@example.com',
+      photoURL: 'https://example.com/photo.jpg',
+    },
+  })
+);
+const mockSignOut = vi.fn(() => Promise.resolve());
+
 vi.mock('@/lib/firebase', () => ({
   getAuth: vi.fn(() => Promise.resolve(mockAuth)),
   getGoogleProvider: vi.fn(() =>
     Promise.resolve({
-      setCustomParameters: vi.fn(),
+      setCustomParameters: mockSetCustomParameters,
     })
   ),
 }));
 
 vi.mock('firebase/auth', () => ({
-  onAuthStateChanged: vi.fn((_auth: any, cb: (user: any) => void) => {
-    cb(null);
-    return vi.fn();
-  }),
-  signInWithPopup: vi.fn(() =>
-    Promise.resolve({
-      user: {
-        uid: 'mock-uid',
-        displayName: 'Test User',
-        email: 'test@example.com',
-        photoURL: 'https://example.com/photo.jpg',
-      },
-    })
-  ),
-  signOut: vi.fn(() => Promise.resolve()),
+  onAuthStateChanged: mockOnAuthStateChanged,
+  signInWithPopup: mockSignInWithPopup,
+  signOut: mockSignOut,
   GoogleAuthProvider: class {
-    setCustomParameters(_params: Record<string, string>) {}
+    setCustomParameters = mockSetCustomParameters;
   },
 }));
 
@@ -46,40 +51,44 @@ describe('useAuth', () => {
     cleanup();
   });
 
-  it('returns loading initially', async () => {
+  it('resolves loading state via onAuthStateChanged', async () => {
     const { useAuth } = await import('@/lib/useAuth');
     const { result } = renderHook(() => useAuth());
-    expect(result.current.loading).toBeDefined();
-    expect(result.current).toHaveProperty('user');
-    expect(result.current).toHaveProperty('signInWithGoogle');
-    expect(result.current).toHaveProperty('signOut');
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+    expect(result.current.user).toBeNull();
+    expect(mockOnAuthStateChanged).toHaveBeenCalledWith(mockAuth, expect.any(Function));
   });
 
-  it('exposes signInWithGoogle function', async () => {
+  it('calls signInWithPopup with select_account prompt without errors', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { useAuth } = await import('@/lib/useAuth');
     const { result } = renderHook(() => useAuth());
-    expect(typeof result.current.signInWithGoogle).toBe('function');
-  });
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-  it('exposes signOut function', async () => {
-    const { useAuth } = await import('@/lib/useAuth');
-    const { result } = renderHook(() => useAuth());
-    expect(typeof result.current.signOut).toBe('function');
-  });
-
-  it('signInWithGoogle can be called without error', async () => {
-    const { useAuth } = await import('@/lib/useAuth');
-    const { result } = renderHook(() => useAuth());
     await act(async () => {
       await result.current.signInWithGoogle();
     });
+
+    expect(mockSetCustomParameters).toHaveBeenCalledWith({ prompt: 'select_account' });
+    expect(mockSignInWithPopup).toHaveBeenCalledWith(mockAuth, expect.any(Object));
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 
-  it('signOut can be called without error', async () => {
+  it('calls firebase signOut without errors', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { useAuth } = await import('@/lib/useAuth');
     const { result } = renderHook(() => useAuth());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
     await act(async () => {
       await result.current.signOut();
     });
+
+    expect(mockSignOut).toHaveBeenCalledWith(mockAuth);
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 });

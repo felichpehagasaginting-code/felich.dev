@@ -10,8 +10,8 @@ export async function GET() {
 
     if (token) {
       const query = `
-        query {
-          user(login: "${username}") {
+        query ($username: String!) {
+          user(login: $username) {
             contributionsCollection {
               contributionCalendar {
                 weeks {
@@ -32,7 +32,8 @@ export async function GET() {
           'Authorization': `bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query, variables: { username } }),
+        signal: AbortSignal.timeout(10_000),
         next: { revalidate: 3600 },
       });
 
@@ -73,10 +74,11 @@ export async function GET() {
     }
 
     // Fallback: Fetch user public contributions HTML page
-    const response = await fetch(`https://github.com/users/${username}/contributions`, {
+    const response = await fetch(`https://github.com/users/${encodeURIComponent(username)}/contributions`, {
       headers: {
         'User-Agent': 'Mozilla/5.0',
       },
+      signal: AbortSignal.timeout(10_000),
       next: { revalidate: 3600 },
     });
 
@@ -145,8 +147,8 @@ export async function GET() {
     }
 
     return NextResponse.json({ weeks });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Failed to fetch GitHub contributions:', error);
-    return NextResponse.json({ error: error.message || 'Unknown error' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch GitHub contributions' }, { status: 500 });
   }
 }

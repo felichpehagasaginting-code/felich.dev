@@ -9,6 +9,7 @@ import { Volume2, Bot, Sparkles, X, Mic, MicOff, Send, ChevronUp, ChevronDown, M
 import AuraOrb, { AuraOrbMini } from '@/components/AuraOrb';
 import { useFocusTrap } from '@/lib/useFocusTrap';
 import { introAudio } from '@/lib/introAudio';
+import { SITE_PROFILE } from '@/lib/site-profile';
 
 type OrbState = 'idle' | 'listening' | 'speaking' | 'thinking';
 
@@ -133,9 +134,9 @@ export default function AIChatbot({ initiallyOpen = false }: { initiallyOpen?: b
     } else if (action.type === 'contact') {
       router.push('/contact');
     } else if (action.type === 'download_cv') {
-      window.open('/CV_ATS_English.md', '_blank');
+      window.open(SITE_PROFILE.cv, '_blank', 'noopener,noreferrer');
     } else if (action.type === 'command_palette') {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
+      window.dispatchEvent(new CustomEvent('open-command-palette'));
     }
   }, [router]);
 
@@ -186,12 +187,21 @@ export default function AIChatbot({ initiallyOpen = false }: { initiallyOpen?: b
     else setOrbState('idle');
   }, [loading, isListening, isSpeaking]);
 
-  // ── Command palette listener ─────────────────────────────────────────
+  // ── Command palette & Escape listeners ─────────────────────────────────
   useEffect(() => {
     const handler = () => { setOpen(true); setMinimized(false); setUnread(0); };
-    document.addEventListener('open-ai-chatbot', handler);
-    return () => document.removeEventListener('open-ai-chatbot', handler);
-  }, []);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && open) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('open-ai-chatbot', handler);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('open-ai-chatbot', handler);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
 
   // ── Track scroll position ───────────────────────────────────────────
   const handleScroll = useCallback(() => {
@@ -427,7 +437,15 @@ export default function AIChatbot({ initiallyOpen = false }: { initiallyOpen?: b
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert('Your browser does not support Voice Recognition.');
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `sys-${Date.now()}`,
+          role: 'assistant',
+          content: 'Voice recognition is not supported in this browser. Please type your message instead.',
+          timestamp: new Date(),
+        },
+      ]);
       return;
     }
 
@@ -620,6 +638,7 @@ export default function AIChatbot({ initiallyOpen = false }: { initiallyOpen?: b
                       {/* Mic button */}
                       <motion.button
                         onClick={startListening}
+                        aria-label={isListening ? 'Stop voice recording' : 'Start voice recording'}
                         whileHover={{ scale: 1.06 }}
                         whileTap={{ scale: 0.94 }}
                         className={`w-16 h-16 rounded-full flex items-center justify-center shadow-2xl transition-all ${isListening
@@ -674,8 +693,9 @@ export default function AIChatbot({ initiallyOpen = false }: { initiallyOpen?: b
                                 {msg.role === 'assistant' && (
                                   <button
                                     onClick={() => speak(cleanContent, msg.id)}
-                                    className="absolute -right-10 top-0 p-1.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)] hover:text-[var(--brand)] opacity-0 group-hover/msg:opacity-100 transition-all shadow-sm"
+                                    className="absolute -right-10 top-0 p-1.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)] hover:text-[var(--brand)] opacity-75 md:opacity-0 md:group-hover/msg:opacity-100 focus-visible:opacity-100 transition-all shadow-sm"
                                     title="Listen to response"
+                                    aria-label="Listen to response"
                                   >
                                     <Volume2 size={12} />
                                   </button>
@@ -789,6 +809,7 @@ export default function AIChatbot({ initiallyOpen = false }: { initiallyOpen?: b
                             onClick={startListening}
                             className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors flex-shrink-0 ${isListening ? 'bg-[var(--danger)] text-white animate-pulse' : 'text-[var(--text-muted)] hover:text-[var(--brand)] hover:bg-[var(--brand-bg)]'}`}
                             title={isListening ? 'Stop recording' : 'Voice input'}
+                            aria-label={isListening ? 'Stop recording' : 'Voice input'}
                           >
                             {isListening ? <MicOff size={16} /> : <Mic size={16} />}
                           </button>

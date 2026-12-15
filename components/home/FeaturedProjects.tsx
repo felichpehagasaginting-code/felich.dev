@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -16,7 +16,6 @@ if (typeof window !== 'undefined') {
 
 export default function FeaturedProjects({ projects }: { projects: any[] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [mousePos, setMousePos] = useState<{ [key: string]: { x: number; y: number } }>({});
 
   const featured = projects
     .filter((p) => p.featured)
@@ -76,11 +75,10 @@ export default function FeaturedProjects({ projects }: { projects: any[] }) {
     { scope: sectionRef }
   );
 
-  const handleCardMouseMove = (slug: string, e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setMousePos((prev) => ({ ...prev, [slug]: { x, y } }));
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
   };
 
   if (featured.length === 0) return null;
@@ -101,14 +99,13 @@ export default function FeaturedProjects({ projects }: { projects: any[] }) {
           const types = Array.isArray(project.type) ? project.type.join(' · ') : project.type;
           const icon = getProjectIcon(project.slug);
           const isFlagship = i === 0;
-          const pos = mousePos[slug] || { x: 0, y: 0 };
 
           return (
             <Link
               key={slug}
-              href={`/projects/${project.slug || ''}`}
+              href={project.slug ? `/projects?slug=${encodeURIComponent(project.slug)}` : '/projects'}
               onClick={() => introAudio.playTick(1.0)}
-              onMouseMove={(e) => handleCardMouseMove(slug, e)}
+              onMouseMove={handleCardMouseMove}
               className={`project-bento-card group p-6 bg-[var(--bg-surface)] border border-[var(--border-default)] hover:border-[var(--brand)] hover:shadow-2xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden rounded-3xl [transform-style:preserve-3d] hover:-translate-y-1.5 ${
                 isFlagship ? 'md:col-span-2' : 'col-span-1'
               }`}
@@ -117,7 +114,7 @@ export default function FeaturedProjects({ projects }: { projects: any[] }) {
               <div
                 className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-3xl"
                 style={{
-                  background: `radial-gradient(400px circle at ${pos.x}px ${pos.y}px, rgba(59, 130, 246, 0.14), transparent 70%)`,
+                  background: `radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(59, 130, 246, 0.14), transparent 70%)`,
                 }}
               />
 

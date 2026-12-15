@@ -21,6 +21,7 @@ type Entry = {
 };
 
 const RATE_LIMIT_KEY = 'guestbook_last_post';
+const REACTIONS_STORAGE_KEY = 'guestbook_reactions_v1';
 const RATE_LIMIT_MS = 30_000; // 30 seconds
 
 const EMOJI_REACTIONS = [
@@ -40,9 +41,31 @@ export default function Guestbook() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [localReactions, setLocalReactions] = useState<Record<string, Record<string, number>>>({});
   const [userReacted, setUserReacted] = useState<Record<string, string[]>>({});
+
+  // Restore saved browser reactions on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(REACTIONS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Record<string, string[]>;
+        setUserReacted(parsed);
+        const initialCounts: Record<string, Record<string, number>> = {};
+        for (const [entryId, keys] of Object.entries(parsed)) {
+          initialCounts[entryId] = {};
+          for (const k of keys) {
+            initialCounts[entryId][k] = 1;
+          }
+        }
+        setLocalReactions(initialCounts);
+      }
+    } catch {
+      /* ignore corrupted localStorage */
+    }
+  }, []);
 
   // Pre-fill name when user logs in
   useEffect(() => {
@@ -66,21 +89,47 @@ export default function Guestbook() {
 
   // Realtime listener via Firestore
   useEffect(() => {
-    let unsub: () => void;
+    let cancelled = false;
+    let unsub: (() => void) | undefined;
     (async () => {
-      const db = await getDb();
-      const { collection, query, orderBy, onSnapshot } = await import('firebase/firestore');
-      const q = query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'));
-      unsub = onSnapshot(q, (snapshot: any) => {
-        const data: Entry[] = snapshot.docs.map((doc: any) => ({
-          id: doc.id,
-          ...(doc.data() as Omit<Entry, 'id'>),
-        }));
-        setEntries(data);
-        setLoading(false);
-      });
+      try {
+        const db = await getDb();
+        if (cancelled) return;
+        const { collection, query, orderBy, onSnapshot } = await import('firebase/firestore');
+        if (cancelled) return;
+        const q = query(collection(db, 'guestbook'), orderBy('createdAt', 'desc'));
+        unsub = onSnapshot(
+          q,
+          (snapshot: any) => {
+            if (cancelled) return;
+            const data: Entry[] = snapshot.docs.map((doc: any) => ({
+              id: doc.id,
+              ...(doc.data() as Omit<Entry, 'id'>),
+            }));
+            setEntries(data);
+            setErrorMsg(null);
+            setLoading(false);
+          },
+          (err: unknown) => {
+            console.error('Guestbook snapshot error:', err);
+            if (!cancelled) {
+              setErrorMsg('Failed to load guestbook messages. Please try refreshing.');
+              setLoading(false);
+            }
+          }
+        );
+      } catch (err) {
+        console.error('Guestbook init error:', err);
+        if (!cancelled) {
+          setErrorMsg('Unable to connect to guestbook service.');
+          setLoading(false);
+        }
+      }
     })();
-    return () => unsub?.();
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
   }, []);
 
   const checkRateLimit = useCallback((): boolean => {
@@ -97,19 +146,23 @@ export default function Guestbook() {
 
   const handleReaction = useCallback((entryId: string, emojiKey: string) => {
     introAudio.playTick(1.2);
-    
-    // Toggle reaction locally
-    setUserReacted(prev => {
+    const hasReacted = (userReacted[entryId] || []).includes(emojiKey);
+
+    setUserReacted((prev) => {
       const existing = prev[entryId] || [];
-      const hasReacted = existing.includes(emojiKey);
-      const next = hasReacted ? existing.filter(k => k !== emojiKey) : [...existing, emojiKey];
-      return { ...prev, [entryId]: next };
+      const nextKeys = hasReacted ? existing.filter((k) => k !== emojiKey) : [...existing, emojiKey];
+      const nextState = { ...prev, [entryId]: nextKeys };
+      try {
+        localStorage.setItem(REACTIONS_STORAGE_KEY, JSON.stringify(nextState));
+      } catch {
+        /* ignore storage quota errors */
+      }
+      return nextState;
     });
 
-    setLocalReactions(prev => {
+    setLocalReactions((prev) => {
       const currentEntryReactions = prev[entryId] || {};
       const currentCount = currentEntryReactions[emojiKey] || 0;
-      const hasReacted = (userReacted[entryId] || []).includes(emojiKey);
       const nextCount = hasReacted ? Math.max(0, currentCount - 1) : currentCount + 1;
       return {
         ...prev,
@@ -129,7 +182,7 @@ export default function Guestbook() {
     const trimmedName = name.trim().slice(0, 100);
     const trimmedMessage = message.trim().slice(0, 500);
 
-    // Optimistic UI insertion
+    // Optimistic UI insertion (keep input intact until write succeeds)
     const optimisticEntry: Entry = {
       id: `temp-${Date.now()}`,
       name: trimmedName,
@@ -139,8 +192,8 @@ export default function Guestbook() {
       createdAt: null,
     };
 
-    setEntries(prev => [optimisticEntry, ...prev]);
-    setMessage('');
+    setErrorMsg(null);
+    setEntries((prev) => [optimisticEntry, ...prev]);
     setSubmitting(true);
     introAudio.playTick(0.9);
 
@@ -155,13 +208,15 @@ export default function Guestbook() {
         createdAt: serverTimestamp(),
       });
       localStorage.setItem(RATE_LIMIT_KEY, Date.now().toString());
+      setMessage('');
       setSuccess(true);
       introAudio.playChime();
       setTimeout(() => setSuccess(false), 3500);
     } catch (error) {
       console.error('Failed to post entry:', error);
-      // Remove optimistic entry if failed
-      setEntries(prev => prev.filter(item => item.id !== optimisticEntry.id));
+      // Remove optimistic entry if failed and inform user
+      setEntries((prev) => prev.filter((item) => item.id !== optimisticEntry.id));
+      setErrorMsg('Failed to post message. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -373,6 +428,23 @@ export default function Guestbook() {
               </div>
             </form>
           </motion.div>
+        )}
+
+        {/* Error alert */}
+        {errorMsg && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-medium flex items-center justify-between gap-2"
+          >
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMsg(null)}
+              className="text-xs underline hover:opacity-80 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
         )}
 
         {/* Message count */}
