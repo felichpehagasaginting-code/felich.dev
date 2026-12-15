@@ -6,14 +6,18 @@ import { useAuth } from '@/lib/useAuth';
 import { sortProjects, type Project, type ProjectFormValue } from '@/lib/projects';
 import ProjectForm from '@/components/admin/ProjectForm';
 import ConfirmModal from '@/components/admin/ConfirmModal';
+import { AdminContactsPanel, AdminGuestbookPanel } from '@/components/admin/AdminInboxPanel';
+import AdminTelemetryPanel from '@/components/admin/AdminTelemetryPanel';
 
 type View = { name: 'list' } | { name: 'create' } | { name: 'edit'; slug: string };
+type AdminTab = 'projects' | 'contacts' | 'guestbook' | 'telemetry';
 
 type FirebaseUserLike = { getIdToken: (forceRefresh?: boolean) => Promise<string> };
 
 export default function AdminPage() {
   const { user, loading: authLoading, signInWithGoogle, signOut } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
+  const [activeTab, setActiveTab] = useState<AdminTab>('projects');
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [view, setView] = useState<View>({ name: 'list' });
@@ -289,7 +293,40 @@ export default function AdminPage() {
               Continue with Google
             </button>
           </div>
-        ) : view.name === 'list' ? (
+        ) : (
+          <div className="space-y-6">
+            <div className="flex flex-wrap gap-2 border-b border-[var(--border-default)] pb-3" role="tablist" aria-label="Admin sections">
+              {(
+                [
+                  { id: 'projects', label: 'Projects' },
+                  { id: 'contacts', label: 'Contacts Inbox' },
+                  { id: 'guestbook', label: 'Guestbook' },
+                  { id: 'telemetry', label: 'AI & Rate Telemetry' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                    activeTab === tab.id
+                      ? 'bg-[var(--brand)] text-[var(--brand-contrast)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-default)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {activeTab === 'contacts' ? (
+              <AdminContactsPanel apiFetch={apiFetch} />
+            ) : activeTab === 'guestbook' ? (
+              <AdminGuestbookPanel apiFetch={apiFetch} />
+            ) : activeTab === 'telemetry' ? (
+              <AdminTelemetryPanel apiFetch={apiFetch} />
+            ) : view.name === 'list' ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -443,6 +480,8 @@ export default function AdminPage() {
               }}
               onSubmit={handleSubmit}
             />
+          </div>
+            )}
           </div>
         )}
 

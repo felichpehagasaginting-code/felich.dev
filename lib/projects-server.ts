@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { getAdminDb } from '@/lib/firebase-admin';
-import { sortProjects, type Project } from '@/lib/projects';
+import { normalizeMetrics, sortProjects, type Project } from '@/lib/projects';
 
 function readMdxProjects(): Project[] {
   const directory = path.join(process.cwd(), 'content', 'projects');
@@ -23,6 +23,8 @@ function readMdxProjects(): Project[] {
           featured: Boolean(data.featured),
           techStack: Array.isArray(data.techStack) ? data.techStack.map(String) : [],
           features: Array.isArray(data.features) ? data.features.map(String) : [],
+          role: typeof data.role === 'string' ? data.role.trim() : '',
+          metrics: normalizeMetrics(data.metrics),
           github: String(data.github ?? ''),
           live: String(data.live ?? ''),
           date: String(data.date ?? ''),
@@ -59,6 +61,8 @@ async function readFirestoreProjects(publishedOnly: boolean): Promise<Project[]>
         featured: Boolean(d.featured),
         techStack: Array.isArray(d.techStack) ? d.techStack.map(String) : [],
         features: Array.isArray(d.features) ? d.features.map(String) : [],
+        role: typeof d.role === 'string' ? d.role.trim() : '',
+        metrics: normalizeMetrics(d.metrics),
         github: String(d.github ?? ''),
         live: String(d.live ?? ''),
         date: String(d.date ?? ''),

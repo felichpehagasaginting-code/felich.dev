@@ -62,5 +62,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     console.error('Sitemap blog error:', err);
   }
 
-  return [...staticRoutes, ...blogRoutes];
+  // Dynamic Project Routes (.mdx only)
+  let projectRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const projectsDir = path.join(process.cwd(), 'content', 'projects');
+    if (fs.existsSync(projectsDir)) {
+      const files = fs.readdirSync(projectsDir).filter((f) => f.endsWith('.mdx'));
+      projectRoutes = files.map((filename) => ({
+        url: `${baseUrl}/projects/${filename.replace(/\.mdx$/, '')}`,
+        lastModified: getMdxLastModified(path.join(projectsDir, filename)),
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+      }));
+    }
+  } catch (err) {
+    console.error('Sitemap projects error:', err);
+  }
+
+  return [...staticRoutes, ...blogRoutes, ...projectRoutes];
 }

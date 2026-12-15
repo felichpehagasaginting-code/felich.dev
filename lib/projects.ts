@@ -2,6 +2,11 @@ export type ProjectType = 'Web' | 'Mobile' | 'IoT' | string;
 export type ProjectCategory = 'Personal Project' | 'Freelance' | string;
 export type ProjectStatus = 'published' | 'draft';
 
+export interface ProjectMetric {
+  label: string;
+  value: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -11,6 +16,8 @@ export interface Project {
   featured: boolean;
   techStack: string[];
   features: string[];
+  role?: string;
+  metrics?: ProjectMetric[];
   github: string;
   live: string;
   date: string;
@@ -39,6 +46,8 @@ export const EMPTY_PROJECT: Omit<Project, 'slug'> = {
   featured: false,
   techStack: [],
   features: [],
+  role: '',
+  metrics: [],
   github: '',
   live: '',
   date: new Date().toISOString().slice(0, 10),
@@ -211,9 +220,49 @@ export function validateProject(input: Partial<Project>): ProjectValidationError
     if (typeof input.date !== 'string' || Number.isNaN(new Date(input.date).getTime()))
       errors.push({ field: 'date', message: 'Date tidak valid.' });
   }
+  if (input.role !== undefined && input.role !== '') {
+    if (typeof input.role !== 'string' || input.role.trim().length > 120) {
+      errors.push({ field: 'role', message: 'Role maksimal 120 karakter.' });
+    }
+  }
+  if (input.metrics !== undefined) {
+    if (!Array.isArray(input.metrics)) {
+      errors.push({ field: 'metrics', message: 'Metrics harus berupa array.' });
+    } else {
+      if (input.metrics.length > 6) {
+        errors.push({ field: 'metrics', message: 'Metrics maksimal 6 item.' });
+      }
+      input.metrics.forEach((m, i) => {
+        if (
+          !m ||
+          typeof m !== 'object' ||
+          typeof m.label !== 'string' ||
+          typeof m.value !== 'string' ||
+          !m.label.trim() ||
+          !m.value.trim() ||
+          m.label.trim().length > 60 ||
+          m.value.trim().length > 60
+        ) {
+          errors.push({ field: `metrics[${i}]`, message: `Metric #${i + 1} harus memiliki label dan value (maks 60 karakter).` });
+        }
+      });
+    }
+  }
   if (input.order !== undefined && (typeof input.order !== 'number' || !Number.isFinite(input.order) || input.order < 0 || input.order > 9999))
     errors.push({ field: 'order', message: 'Order harus angka 0–9999.' });
   return errors;
+}
+
+export function normalizeMetrics(v: unknown): ProjectMetric[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+    .map((item) => ({
+      label: String(item.label ?? '').trim().slice(0, 60),
+      value: String(item.value ?? '').trim().slice(0, 60),
+    }))
+    .filter((item) => item.label.length > 0 && item.value.length > 0)
+    .slice(0, 6);
 }
 
 /** Normalisasi payload dari form/API menjadi dokumen Firestore yang bersih. */
@@ -228,6 +277,8 @@ export function normalizeProject(input: Partial<Project> & { title: string }): O
     featured: Boolean(input.featured),
     techStack: list(input.techStack).slice(0, 20),
     features: list(input.features).slice(0, 20),
+    role: (typeof input.role === 'string' ? input.role : '').trim().slice(0, 120),
+    metrics: normalizeMetrics(input.metrics),
     github: (typeof input.github === 'string' ? input.github : '').trim(),
     live: (typeof input.live === 'string' ? input.live : '').trim(),
     date: typeof input.date === 'string' && input.date ? input.date : new Date().toISOString().slice(0, 10),

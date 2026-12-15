@@ -149,7 +149,8 @@ Audited and optimized based on **DebugBear** and **Google Lighthouse** performan
 | `/` | **Home** | Hero 3D, Stats Band, Featured Projects, Terminal Shell, Skills Section, Blog Teaser |
 | `/about` | **About Me** | Biography, Core Competencies, and non-redundant Education, Leadership & Venture Studio Timeline |
 | `/projects` | **Projects** | 14+ MDX Projects Showcase (SmartPemira, Nusantara Skies, 4tune.labs, Felys, NETTAS 2026) filterable by category |
-| `/admin` | **Admin Panel** | Protected Firebase Auth admin dashboard (`ADMIN_EMAILS`) for managing MDX project entries |
+| `/projects/[slug]` | **Project Detail** | Dedicated SSG case-study page with `role`, measurable metrics, media gallery, and dynamic OG metadata |
+| `/admin` | **Admin Panel** | Protected Firebase Auth admin dashboard (`ADMIN_EMAILS`) for Projects CRUD, Contacts Inbox, Guestbook moderation & Telemetry |
 | `/blog` | **Blog** | MDX Article archive filterable by tags and search query |
 | `/blog/[slug]` | **Blog Detail** | Full MDX rendered article, TOC, reading time, view counter, like button, social share |
 | `/dashboard` | **Dashboard** | Live GitHub contribution graph, top repositories, visitor metrics, system status |
@@ -226,6 +227,17 @@ Audited and optimized based on **DebugBear** and **Google Lighthouse** performan
 
 ### 5. `GET /api/og?title=...&category=...`
 - **Purpose**: Dynamic Edge OpenGraph image generation returning PNG images for social media cards.
+
+### 6. `GET /api/health`
+- **Purpose**: Lightweight runtime healthcheck probing Firebase Admin SDK, Upstash Redis (`ping`), and Gemini API configuration (`200 ok` / `503 degraded`).
+
+### 7. Protected Admin Endpoints (`/api/admin/*`)
+- **Authentication**: Firebase ID Token verification + `ADMIN_EMAILS` allowlist (`lib/admin-auth.ts`) + rate limiting.
+- **Routes**:
+  - `GET/POST /api/admin/projects` & `GET/PATCH/DELETE /api/admin/projects/[slug]` — Project CRUD with optional `role` and `metrics`.
+  - `GET /api/admin/contacts` & `PATCH/DELETE /api/admin/contacts/[id]` — Contact inbox status (`unread` / `read` / `archived`) and deletion.
+  - `GET /api/admin/guestbook` & `DELETE /api/admin/guestbook/[id]` — Guestbook moderation.
+  - `GET /api/admin/telemetry` — 7-day aggregated AI chat & rate-limit telemetry (`lib/telemetry.ts`).
 
 ---
 

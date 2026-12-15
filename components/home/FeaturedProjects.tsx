@@ -103,7 +103,7 @@ export default function FeaturedProjects({ projects }: { projects: any[] }) {
           return (
             <Link
               key={slug}
-              href={project.slug ? `/projects?slug=${encodeURIComponent(project.slug)}` : '/projects'}
+              href={project.slug ? `/projects/${encodeURIComponent(project.slug)}` : '/projects'}
               onClick={() => introAudio.playTick(1.0)}
               onMouseMove={handleCardMouseMove}
               className={`project-bento-card group p-6 bg-[var(--bg-surface)] border border-[var(--border-default)] hover:border-[var(--brand)] hover:shadow-2xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden rounded-3xl [transform-style:preserve-3d] hover:-translate-y-1.5 ${

@@ -5,10 +5,10 @@ Command: install=npm install | dev=npm run dev | lint=npm run lint | typecheck=n
 Struktur folder penting:
 - `app/` — Next.js App Router pages, API routes (`app/api/og/`), layout, `i18n.ts`, `globals.css`
 - `components/` — React components (client by default, heavy components wrapped in `LazySection` / `dynamic()`)
-- `lib/` — Firebase (`lib/firebase.ts`, `lib/firebase-admin.ts`), rate limiter (`lib/rate-limit.ts`), API utils (`lib/api-utils.ts`), Zustand store (`lib/store.ts`), SEO helpers, hooks, Sanity client
+- `lib/` — Firebase (`lib/firebase.ts`, `lib/firebase-admin.ts`), rate limiter (`lib/rate-limit.ts`), telemetry (`lib/telemetry.ts`), canonical profile (`lib/site-profile.ts`), API utils (`lib/api-utils.ts`), Zustand store (`lib/store.ts`), SEO helpers, hooks, Sanity client
 - `content/blog/`, `content/projects/` — MDX content files
 - `tests/` — Vitest unit tests & Playwright E2E tests (`tests/e2e/`)
-- `data/contacts.json` — canonical contact data (`lib/site-profile.ts`)
+- `data/contacts.json` & `data/profile.json` — canonical contact & profile facts (`lib/site-profile.ts`)
 - `data/locales/{en,id,zh,de}.json` — 4-language i18n translations (128 keys)
 - `public/cv-felich.pdf` — CV PDF file served at `/cv-felich.pdf`
 - `scripts/check.py` — pre-commit quality gate (secret scan + lint + typecheck + unit tests)

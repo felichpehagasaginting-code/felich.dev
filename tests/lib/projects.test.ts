@@ -117,5 +117,33 @@ describe('lib/projects', () => {
       expect(sorted[0]).toMatchObject({ order: 1 });
       expect(sorted[1]).toMatchObject({ featured: true });
     });
+
+    it('validates and normalizes optional role and metrics while remaining backward compatible', async () => {
+      const { validateProject, normalizeProject, normalizeMetrics } = await import('@/lib/projects');
+
+      expect(validateProject({ title: 'Legacy', description: 'Still valid' })).toEqual([]);
+      const normalizedLegacy = normalizeProject({ title: 'Legacy', description: 'Still valid' });
+      expect(normalizedLegacy.role).toBe('');
+      expect(normalizedLegacy.metrics).toEqual([]);
+
+      const valid = validateProject({
+        title: 'Edge AI',
+        description: 'YOLOv8 grading',
+        role: 'Lead Engineer',
+        metrics: [{ label: 'Latency', value: '18ms' }],
+      });
+      expect(valid).toEqual([]);
+
+      const invalid = validateProject({
+        title: 'Edge AI',
+        description: 'YOLOv8 grading',
+        metrics: [{ label: 'Empty', value: '' }],
+      });
+      expect(invalid.some((e) => e.field === 'metrics[0]')).toBe(true);
+
+      expect(normalizeMetrics([{ label: '  FPS ', value: ' 60 ' }, { label: '', value: 'ignored' }])).toEqual([
+        { label: 'FPS', value: '60' },
+      ]);
+    });
   });
 });

@@ -337,12 +337,47 @@ export default function ProjectForm({
             placeholder="Next.js, TypeScript, Tailwind"
           />
         </Field>
-        <Field label="Features (satu per baris di textarea bawah? koma)">
+        <Field label="Features (koma)">
           <input
             className={inputCls}
             value={v.features.join(', ')}
             onChange={(e) => set('features', e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
             placeholder="Realtime sync, Offline mode"
+          />
+        </Field>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Field label="Role (opsional)">
+          <input
+            className={inputCls}
+            value={v.role ?? ''}
+            onChange={(e) => set('role', e.target.value)}
+            placeholder="Lead Engineer & Architect"
+            maxLength={120}
+          />
+        </Field>
+        <Field label="Key Metrics (Label: Value, satu per baris, maks 6)">
+          <textarea
+            className={inputCls}
+            rows={2}
+            value={(v.metrics ?? []).map((m) => `${m.label}: ${m.value}`).join('\n')}
+            onChange={(e) => {
+              const parsed = e.target.value
+                .split('\n')
+                .map((line) => {
+                  const idx = line.indexOf(':');
+                  if (idx === -1) return null;
+                  return {
+                    label: line.slice(0, idx).trim(),
+                    value: line.slice(idx + 1).trim(),
+                  };
+                })
+                .filter((m): m is { label: string; value: string } => Boolean(m && m.label && m.value))
+                .slice(0, 6);
+              set('metrics', parsed);
+            }}
+            placeholder={'Physics Rate: 120Hz\nAirports: 13'}
           />
         </Field>
       </div>

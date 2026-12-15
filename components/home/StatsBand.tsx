@@ -10,11 +10,13 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
+import { CANONICAL_PROFILE } from '@/lib/site-profile';
+
 const STATS = [
-  { key: 'stats_skills', end: 65, suffix: '+' },
-  { key: 'stats_achievements', end: 18, suffix: '+' },
-  { key: 'stats_projects', end: 14, suffix: '' },
-  { key: 'stats_experience', end: 3.89, suffix: '', decimals: 2, label: 'Cumulative GPA' },
+  { key: 'stats_skills', end: CANONICAL_PROFILE.stats.skills, suffix: '+' },
+  { key: 'stats_achievements', end: CANONICAL_PROFILE.stats.achievements, suffix: '+' },
+  { key: 'stats_projects', end: CANONICAL_PROFILE.stats.projects, suffix: '' },
+  { key: 'stats_experience', end: CANONICAL_PROFILE.stats.gpa, suffix: '', decimals: 2, label: 'Cumulative GPA' },
 ] as const;
 
 export default function StatsBand() {

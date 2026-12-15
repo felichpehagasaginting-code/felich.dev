@@ -29,7 +29,7 @@ const timelineData: TimelineEvent[] = [
     description:
       'Founded an independent engineering studio delivering zero-middleman full-stack Next.js platforms, AI integrations, and board-level laptop/smartphone hardware repair.',
     tags: ['Venture Studio', 'Next.js', 'AI Integration', 'Micro-soldering'],
-    link: '/projects?slug=4tune-labs',
+    link: '/projects/4tune-labs',
   },
   {
     type: 'leadership',
@@ -41,7 +41,7 @@ const timelineData: TimelineEvent[] = [
     description:
       'Served on Legislative Commission I overseeing campus governance regulations and architected SmartPemira-PoltekCWE, an end-to-end digital e-voting platform for student elections.',
     tags: ['Governance', 'SmartPemira', 'TypeScript', 'Firestore'],
-    link: '/projects?slug=smart-pemira',
+    link: '/projects/smart-pemira',
   },
   {
     type: 'leadership',
@@ -53,7 +53,7 @@ const timelineData: TimelineEvent[] = [
     description:
       'Moderated national-scale technical talkshow sessions, coordinated event operations, and built the NETTAS 2026 Collaborative Portal.',
     tags: ['Public Speaking', 'Event Operations', 'Collaborative Portal'],
-    link: '/projects?slug=nettas-2026',
+    link: '/projects/nettas-2026',
   },
   {
     type: 'leadership',

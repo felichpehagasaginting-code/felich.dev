@@ -1,0 +1,69 @@
+{
+  "fullName": "Felich Pehagasa Ginting",
+  "role": "Software Engineer, Edge AI & Embedded Systems Builder, Student Legislator",
+  "location": "Indonesia",
+  "status": "Open to Internship, Research & Collaboration opportunities",
+  "availability": ["Freelance", "Full-time", "Internship"],
+  "gpa": 3.89,
+  "stats": {
+    "skills": 65,
+    "achievements": 18,
+    "projects": 14,
+    "gpa": 3.89
+  },
+  "education": [
+    {
+      "institution": "Politeknik Kelapa Sawit Citra Widya Edukasi",
+      "program": "D4 Teknologi Rekayasa Perangkat Lunak (TRPL)",
+      "period": "2025–Present",
+      "highlights": "GPA 3.89, Full BPDPKS SDM Sawit Scholar"
+    },
+    {
+      "institution": "SMA Negeri 13 Medan",
+      "program": "Mathematics & Natural Sciences (MIPA)",
+      "period": "2022–2025",
+      "highlights": "OSN Mathematics Silver Medalist 2022, OSIS 2023"
+    }
+  ],
+  "leadership": [
+    "4tune.labs (2026–Present): Founder & Lead Engineer — Next.js web engineering, AI integration & board-level hardware repair studio",
+    "Dewan Perwakilan Mahasiswa (DPM) Komisi I (2025–2026): Student Legislator & Lead Engineer of SmartPemira-PoltekCWE e-voting platform",
+    "Widya Science Community (2025–2026): Research & Development Dept. — Selected proposer for Lomba Riset Sawit BPDP 2026 (Edge-Vision YOLOv8 & MAX78000FTHR) & 3rd Place Battle of the Brain 2025",
+    "NETTAS 2026 (2026): Talkshow Moderator, Event Division & Collaborative Portal Builder",
+    "Sekolah Legislatif Nasional (2026): Cobra Team Leader (Delegation Chair), hosted by DPM UMJ & DPD RI",
+    "Red Hat Student Ambassador (2026) at Politeknik CWE"
+  ],
+  "skills": {
+    "frontendAndMobile": ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "Framer Motion", "Three.js", "Flutter"],
+    "backendAndSystems": ["Node.js", "Bun", "Python", "C/C++", "Java", "C#", "Go", "PHP"],
+    "aiAndEdgeVision": ["YOLOv8", "MAX78000FTHR", "Gemini AI", "LLM & AI Agents (IBM)", "Dicoding & IDCamp AI"],
+    "databaseAndInfra": ["SQL", "PostgreSQL", "MongoDB", "MySQL", "Firebase/Firestore", "Upstash Redis", "Docker", "Linux (RHEL/Ubuntu)"]
+  },
+  "flagshipProjects": [
+    {
+      "slug": "smart-pemira",
+      "name": "SmartPemira-PoltekCWE",
+      "summary": "Campus digital e-voting platform for DPM Politeknik CWE"
+    },
+    {
+      "slug": "nusantara-skies",
+      "name": "Nusantara Skies",
+      "summary": "6-DOF Unity 6 / Three.js flight simulator & MCP runtime"
+    },
+    {
+      "slug": "4tune-labs",
+      "name": "4tune.labs",
+      "summary": "Engineering studio & hardware diagnostics platform"
+    },
+    {
+      "slug": "felys",
+      "name": "Felys",
+      "summary": "AI dual-mode productivity & personal finance companion"
+    },
+    {
+      "slug": "nettas-2026",
+      "name": "NETTAS 2026",
+      "summary": "Collaborative summit portal"
+    }
+  ]
+}

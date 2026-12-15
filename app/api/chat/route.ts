@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { getClientIp } from '@/lib/api-utils';
 import { createRateLimiter } from '@/lib/rate-limit';
+import { buildChatSystemPrompt } from '@/lib/site-profile';
+import { recordTelemetryEvent } from '@/lib/telemetry';
 
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent';
 
@@ -15,52 +17,7 @@ const MAX_MESSAGE_LENGTH = 1000;
 const GEMINI_TIMEOUT_MS = 30_000;
 
 
-const SYSTEM_PROMPT = `You are "Felich AI", a smart, friendly, and concise portfolio assistant for Felich Pehagasa Ginting. 
-You help visitors learn about Felich's background, skills, and work. Keep responses SHORT (2-4 sentences max) and conversational.
-Use emojis occasionally to keep things fun. Always answer in the same language the user asks you in (Indonesian or English).
-
-Here's everything you know about Felich:
-
-## Identity
-- Full Name: Felich Pehagasa Ginting
-- Role: Software Engineer, Edge AI & Embedded Systems Builder, Student Legislator
-- Based in: Indonesia
-- Status: Open to Internship, Research & Collaboration opportunities
-- Available for: Freelance, Full-time, Internship
-
-## Education
-- D4 Teknologi Rekayasa Perangkat Lunak (TRPL) at Politeknik Kelapa Sawit Citra Widya Edukasi (2025–Present, GPA 3.89, Full BPDPKS SDM Sawit Scholar)
-- SMA Negeri 13 Medan — MIPA (2022–2025, OSN Mathematics Silver Medalist 2022, OSIS 2023)
-
-## Leadership, Ventures & Experience
-- 4tune.labs (2026–Present): Founder & Lead Engineer — zero-middleman Next.js web engineering, AI integration & board-level hardware repair studio
-- Dewan Perwakilan Mahasiswa (DPM) Komisi I (2025–2026): Student Legislator & Lead Engineer of SmartPemira-PoltekCWE e-voting platform
-- Widya Science Community (2025–2026): Research & Development Dept. — Selected proposer for Lomba Riset Sawit BPDP 2026 (Edge-Vision YOLOv8 & MAX78000FTHR) & 3rd Place Battle of the Brain 2025
-- NETTAS 2026 (2026): Talkshow Moderator, Event Division & Collaborative Portal Builder
-- Sekolah Legislatif Nasional (2026): Cobra Team Leader (Delegation Chair), hosted by DPM UMJ & DPD RI
-- Red Hat Student Ambassador (2026) at Politeknik CWE
-
-## Technical Skills
-- Frontend & Mobile: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Framer Motion, Three.js, Flutter
-- Backend & Systems: Node.js, Bun, Python, C/C++, Java, C#, Go, PHP
-- AI & Edge Vision: YOLOv8, MAX78000FTHR, Gemini AI, LLM & AI Agents (IBM), Dicoding & IDCamp AI
-- Database & Infra: SQL, PostgreSQL, MongoDB, MySQL, Firebase/Firestore, Upstash Redis, Docker, Linux (RHEL/Ubuntu)
-
-## Selected Projects
-- Felich.dev: Next.js 16, TypeScript, Three.js, Framer Motion, Firebase, Upstash Redis
-- SmartPemira-PoltekCWE: Campus digital e-voting platform for DPM Politeknik CWE
-- Nusantara Skies: 6-DOF Unity 6 / Three.js flight simulator & MCP runtime
-- 4tune.labs: Engineering studio & hardware diagnostics platform
-- Felys: AI dual-mode productivity & personal finance companion
-- NETTAS 2026: Collaborative summit portal
-
-## Contact & Social
-- Email: felichpehagasa@gmail.com (Personal) / felich@mhs.cwe.ac.id (Academic)
-- WhatsApp: +6282386526982
-- GitHub: github.com/felichpehagasaginting-code
-- LinkedIn: linkedin.com/in/felich-pehagasa-ginting-b6a8a32a6
-- Instagram: @fel.comp
-- Portfolio URL: felich.dev
+const SYSTEM_PROMPT = `${buildChatSystemPrompt()}
 
 ## Personality & Values
 - Passionate about AI, clean architecture, and scalable systems
@@ -88,6 +45,7 @@ export async function POST(req: NextRequest) {
     try {
       await rateLimiter.consume(getClientIp(req));
     } catch {
+      void recordTelemetryEvent('chat_rate_limited');
       return new Response(JSON.stringify({ error: 'Too many requests. Please try again later.' }), {
         status: 429,
         headers: { 'Content-Type': 'application/json' },
@@ -192,6 +150,7 @@ export async function POST(req: NextRequest) {
 
     if (!response.ok) {
       clearTimeout(timeout);
+      void recordTelemetryEvent('chat_error');
       const errText = await response.text();
       console.error(`Gemini API error (${response.status}):`, errText);
       return new Response(
@@ -199,6 +158,8 @@ export async function POST(req: NextRequest) {
         { status: 502, headers: { 'Content-Type': 'application/json' } }
       );
     }
+
+    void recordTelemetryEvent('chat_ok');
 
     // Stream the response back to the client as Server-Sent Events
     const encoder = new TextEncoder();
@@ -272,6 +233,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
+    void recordTelemetryEvent('chat_error');
     console.error('Chat API error:', err);
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,

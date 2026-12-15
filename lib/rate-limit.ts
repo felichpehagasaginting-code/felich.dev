@@ -14,7 +14,7 @@ export interface RateLimiter {
 
 let cachedRedis: Redis | null | undefined;
 
-function getUpstashRedis(): Redis | null {
+export function getUpstashRedis(): Redis | null {
   if (cachedRedis !== undefined) return cachedRedis;
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
@@ -24,6 +24,32 @@ function getUpstashRedis(): Redis | null {
   }
   cachedRedis = new Redis({ url, token });
   return cachedRedis;
+}
+
+export interface UpstashHealthResult {
+  status: 'ok' | 'unconfigured' | 'error';
+  latencyMs?: number;
+}
+
+/**
+ * Lightweight Upstash Redis connectivity probe with a short timeout.
+ */
+export async function checkUpstashHealth(timeoutMs = 1500): Promise<UpstashHealthResult> {
+  const redis = getUpstashRedis();
+  if (!redis) return { status: 'unconfigured' };
+
+  const start = Date.now();
+  try {
+    await Promise.race([
+      redis.ping(),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Upstash ping timeout')), timeoutMs)
+      ),
+    ]);
+    return { status: 'ok', latencyMs: Date.now() - start };
+  } catch {
+    return { status: 'error' };
+  }
 }
 
 /**
@@ -70,6 +96,9 @@ export function createRateLimiter({ prefix, points, durationSeconds }: LimiterOp
           }
           // Transient Redis outage: degrade gracefully to per-instance memory limiter
           console.warn(`Upstash rate limit fallback (${prefix}):`, err);
+          void import('@/lib/telemetry').then(({ recordTelemetryEvent }) =>
+            recordTelemetryEvent('rl_redis_fallback')
+          );
         }
       }
       await memoryLimiter.consume(key);
