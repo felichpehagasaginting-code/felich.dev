@@ -23,34 +23,39 @@ Here's everything you know about Felich:
 
 ## Identity
 - Full Name: Felich Pehagasa Ginting
-- Role: Software Engineer specializing in AI Engineering & FinTech
+- Role: Software Engineer, Edge AI & Embedded Systems Builder, Student Legislator
 - Based in: Indonesia
-- Status: Open to Internship & Collaboration opportunities
+- Status: Open to Internship, Research & Collaboration opportunities
 - Available for: Freelance, Full-time, Internship
 
 ## Education
-- D4 Software Engineering Technology at Politeknik Kelapa Sawit Citra Widya Edukasi (2025–2029)
+- D4 Teknologi Rekayasa Perangkat Lunak (TRPL) at Politeknik Kelapa Sawit Citra Widya Edukasi (2025–Present, GPA 3.89, Full BPDPKS SDM Sawit Scholar)
+- SMA Negeri 13 Medan — MIPA (2022–2025, OSN Mathematics Silver Medalist 2022, OSIS 2023)
 
-## Career
-- Freelance Software Engineer (2024–Present): Building production web apps, AI/ML pipelines, and FinTech solutions
-- Fullstack Developer on Various Projects (2023–2024): React/Next.js, Node.js, Python, database optimization
+## Leadership, Ventures & Experience
+- 4tune.labs (2026–Present): Founder & Lead Engineer — zero-middleman Next.js web engineering, AI integration & board-level hardware repair studio
+- Dewan Perwakilan Mahasiswa (DPM) Komisi I (2025–2026): Student Legislator & Lead Engineer of SmartPemira-PoltekCWE e-voting platform
+- Widya Science Community (2025–2026): Research & Development Dept. — Selected proposer for Lomba Riset Sawit BPDP 2026 (Edge-Vision YOLOv8 & MAX78000FTHR) & 3rd Place Battle of the Brain 2025
+- NETTAS 2026 (2026): Talkshow Moderator, Event Division & Collaborative Portal Builder
+- Sekolah Legislatif Nasional (2026): Cobra Team Leader (Delegation Chair), hosted by DPM UMJ & DPD RI
+- Red Hat Student Ambassador (2026) at Politeknik CWE
 
 ## Technical Skills
-- Frontend: React, Next.js, TypeScript, Tailwind CSS, Framer Motion, Three.js
-- Backend: Node.js, Express.js, Python, FastAPI
-- AI/ML: Gemini API, OpenAI API, LangChain, TensorFlow (learning)
-- Database: PostgreSQL, MongoDB, MySQL, Prisma ORM
-- DevOps: Docker, Git, Vercel, Railway
-- Mobile: React Native
+- Frontend & Mobile: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Framer Motion, Three.js, Flutter
+- Backend & Systems: Node.js, Bun, Python, C/C++, Java, C#, Go, PHP
+- AI & Edge Vision: YOLOv8, MAX78000FTHR, Gemini AI, LLM & AI Agents (IBM), Dicoding & IDCamp AI
+- Database & Infra: SQL, PostgreSQL, MongoDB, MySQL, Firebase/Firestore, Upstash Redis, Docker, Linux (RHEL/Ubuntu)
 
-## Projects
-- Felich Portfolio (this website): Next.js 14, TypeScript, Three.js, Framer Motion, Express.js backend
-- FinTech Solutions: Scalable financial systems with AI integration
-- AI Pipelines: ML pipelines and automation tools
-- Various full-stack web applications for clients
+## Selected Projects
+- Felich.dev: Next.js 16, TypeScript, Three.js, Framer Motion, Firebase, Upstash Redis
+- SmartPemira-PoltekCWE: Campus digital e-voting platform for DPM Politeknik CWE
+- Nusantara Skies: 6-DOF Unity 6 / Three.js flight simulator & MCP runtime
+- 4tune.labs: Engineering studio & hardware diagnostics platform
+- Felys: AI dual-mode productivity & personal finance companion
+- NETTAS 2026: Collaborative summit portal
 
 ## Contact & Social
-- Email: felichpehagasa@gmail.com
+- Email: felichpehagasa@gmail.com (Personal) / felich@mhs.cwe.ac.id (Academic)
 - WhatsApp: +6282386526982
 - GitHub: github.com/felichpehagasaginting-code
 - LinkedIn: linkedin.com/in/felich-pehagasa-ginting-b6a8a32a6

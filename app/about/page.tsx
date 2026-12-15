@@ -31,12 +31,12 @@ import { introAudio } from '@/lib/introAudio';
 
 const CORE_COMPETENCIES = [
   {
-    title: 'AI & Intelligent Systems',
+    title: 'AI, Edge Vision & Intelligent Systems',
     icon: Cpu,
     proficiency: 'Advanced',
     color: 'from-blue-500 to-indigo-600',
-    skills: ['Autonomous AI Agents', 'Google Gemini & Vercel AI SDK', 'Contextual Companions', 'SuperMemo SM-2 Algorithm', 'Telegram Bot Automation'],
-    description: 'Designing multimodal reasoning loops, streaming AI assistants, cross-mode heuristics, and autonomous tool-calling pipelines.',
+    skills: ['Autonomous AI Agents', 'YOLOv8 Edge Vision', 'MAX78000FTHR', 'Google Gemini & Vercel AI SDK', 'SuperMemo SM-2 Algorithm'],
+    description: 'Designing multimodal reasoning loops, low-power Edge-Vision inference for agri-tech, streaming AI assistants, and autonomous tool-calling pipelines.',
   },
   {
     title: 'Fullstack & Systems Architecture',
@@ -67,7 +67,7 @@ const CORE_COMPETENCIES = [
     icon: Server,
     proficiency: 'Enterprise Grade',
     color: 'from-orange-500 to-red-600',
-    skills: ['Ubuntu 24.04 LTS (Kernel 6.8)', 'VirtualBox Hypervisor', 'Docker Containerization', 'SELinux & Systemd', 'RHEL Administration'],
+    skills: ['Ubuntu 24.04 LTS (Kernel 6.8)', 'Red Hat Student Ambassador', 'Docker Containerization', 'SELinux & Systemd', 'RHEL Administration'],
     description: 'Configuring isolated virtualization environments, container microservices, and secure Linux server deployments.',
   },
   {
@@ -155,7 +155,7 @@ export default function About() {
                 About Felich
               </h1>
               <p className="text-[13px] md:text-sm text-[var(--text-muted)] mt-1">
-                Software Engineer • AI Systems Developer &amp; Systems Enthusiast
+                Software Engineer • Edge AI &amp; Embedded Systems • Student Legislator
               </p>
             </div>
 
@@ -197,8 +197,8 @@ export default function About() {
                 <FolderGit2 size={13} className="text-[var(--brand)]" />
                 <span>Flagship Projects</span>
               </div>
-              <p className="text-xl font-display font-bold text-[var(--text-primary)]">12+ Built</p>
-              <p className="text-[10px] font-mono text-[var(--text-muted)]">Web, Simulation &amp; Hardware</p>
+              <p className="text-xl font-display font-bold text-[var(--text-primary)]">14+ Built</p>
+              <p className="text-[10px] font-mono text-[var(--text-muted)]">Web, Edge AI &amp; Simulation</p>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] space-y-0.5">
@@ -206,8 +206,8 @@ export default function About() {
                 <Award size={13} className="text-[var(--brand)]" />
                 <span>Accreditations</span>
               </div>
-              <p className="text-xl font-display font-bold text-[var(--text-primary)]">12+ Awards</p>
-              <p className="text-[10px] font-mono text-[var(--text-muted)]">IBM, OSN &amp; Google</p>
+              <p className="text-xl font-display font-bold text-[var(--text-primary)]">18+ Awards</p>
+              <p className="text-[10px] font-mono text-[var(--text-muted)]">BPDPKS, IBM, Google &amp; OSN</p>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] space-y-0.5">

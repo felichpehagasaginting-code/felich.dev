@@ -11,9 +11,9 @@ if (typeof window !== 'undefined') {
 }
 
 const STATS = [
-  { key: 'stats_skills', end: 50, suffix: '+' },
-  { key: 'stats_achievements', end: 12, suffix: '+' },
-  { key: 'stats_projects', end: 8, suffix: '+' },
+  { key: 'stats_skills', end: 65, suffix: '+' },
+  { key: 'stats_achievements', end: 18, suffix: '+' },
+  { key: 'stats_projects', end: 14, suffix: '' },
   { key: 'stats_experience', end: 3.89, suffix: '', decimals: 2, label: 'Cumulative GPA' },
 ] as const;
 

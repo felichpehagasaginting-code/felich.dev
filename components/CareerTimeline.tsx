@@ -2,12 +2,12 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Briefcase, GraduationCap, MapPin, Calendar, ExternalLink, Rocket, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { GraduationCap, ExternalLink, Award } from 'lucide-react';
 import Link from 'next/link';
 import { introAudio } from '@/lib/introAudio';
 
 interface TimelineEvent {
-  type: 'work' | 'education' | 'milestone' | 'project';
+  type: 'leadership' | 'education';
   year: string;
   title: string;
   subtitle: string;
@@ -16,177 +16,104 @@ interface TimelineEvent {
   description: string;
   tags?: string[];
   link?: string;
-  color: string;
-  icon: 'work' | 'education' | 'milestone' | 'project';
 }
 
 const timelineData: TimelineEvent[] = [
   {
-    type: 'project',
+    type: 'leadership',
     year: '2026',
-    title: 'Nusantara Skies',
-    subtitle: 'Mid-fidelity 6-DOF flight simulator & MCP runtime',
-    location: 'Systems Engineering',
-    period: 'Sep 2026',
-    description: 'High-precision flight simulator featuring 120Hz double-precision physics, 3 aircraft classes, 13 airports, and a live MCP microservice runtime architecture.',
-    tags: ['Unity 6', 'Three.js', 'Model Context Protocol', 'C#', 'Python'],
-    link: '/projects/nusantara-skies',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
+    title: '4tune.labs — Founder & Lead Engineer',
+    subtitle: 'Software Engineering & Hardware Diagnostics Venture',
+    location: 'Bekasi / Remote',
+    period: '2026 – Present',
+    description:
+      'Founded an independent engineering studio delivering zero-middleman full-stack Next.js platforms, AI integrations, and board-level laptop/smartphone hardware repair.',
+    tags: ['Venture Studio', 'Next.js', 'AI Integration', 'Micro-soldering'],
+    link: '/projects?slug=4tune-labs',
   },
   {
-    type: 'project',
+    type: 'leadership',
     year: '2026',
-    title: '4tune.labs',
-    subtitle: 'Integrated software engineering & hardware repair studio',
-    location: 'Engineering Studio',
-    period: 'Sep 2026',
-    description: 'Zero-middleman engineering platform combining Next.js 15 web development, AI integration, and board-level hardware repair (laptops, PCs, micro-soldering smartphones).',
-    tags: ['Next.js 15', 'Tailwind v4', 'GSAP', 'Hardware Repair', 'Micro-soldering'],
-    link: '/projects/4tune-labs',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
+    title: 'Dewan Perwakilan Mahasiswa (DPM) — Komisi I',
+    subtitle: 'Student Legislator & Lead Engineer (SmartPemira)',
+    location: 'Politeknik CWE',
+    period: '2025 – 2026',
+    description:
+      'Served on Legislative Commission I overseeing campus governance regulations and architected SmartPemira-PoltekCWE, an end-to-end digital e-voting platform for student elections.',
+    tags: ['Governance', 'SmartPemira', 'TypeScript', 'Firestore'],
+    link: '/projects?slug=smart-pemira',
   },
   {
-    type: 'project',
+    type: 'leadership',
     year: '2026',
-    title: 'Felys',
-    subtitle: 'AI-powered dual-mode productivity & personal finance companion',
-    location: 'FinTech & EdTech',
-    period: 'Sep 2026',
-    description: 'Dual-mode web companion unifying academic urgency triage and multi-account cashflow tracking via contextual Google Gemini AI and bank mutation parsing.',
-    tags: ['Next.js 15', 'Gemini AI', 'Firestore', 'Finance Ledger', 'SM-2 Algorithm'],
-    link: '/projects/felys',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
+    title: 'NETTAS 2026 — Talkshow Moderator & Event Division',
+    subtitle: 'National Engineering & Tech Summit',
+    location: 'Politeknik CWE',
+    period: '2026',
+    description:
+      'Moderated national-scale technical talkshow sessions, coordinated event operations, and built the NETTAS 2026 Collaborative Portal.',
+    tags: ['Public Speaking', 'Event Operations', 'Collaborative Portal'],
+    link: '/projects?slug=nettas-2026',
   },
   {
-    type: 'project',
+    type: 'leadership',
     year: '2026',
-    title: 'FlightTracker',
-    subtitle: 'Automated flight price monitor & Telegram notifier',
-    location: 'Personal Project',
-    period: 'Aug 2026',
-    description: 'Real-time flight ticket price tracker for KNO→CGK routes via Playwright Google Flights scraping, paired with instant Telegram alert dispatch.',
-    tags: ['JavaScript', 'Playwright', 'Node.js', 'Automation'],
-    link: '/projects/flight-tracker',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
+    title: 'Sekolah Legislatif Nasional — Cobra Team Leader',
+    subtitle: 'Ketua Tim Delegasi (DPM UMJ & DPD RI)',
+    location: 'National Level',
+    period: '2026',
+    description:
+      'Led the Cobra delegation team in national parliamentary simulations, legislative drafting workshops, and constitutional policy debates hosted by DPM UMJ and DPD RI.',
+    tags: ['Legislative Drafting', 'Delegation Lead', 'Policy Debate'],
   },
   {
-    type: 'project',
+    type: 'leadership',
     year: '2026',
-    title: 'PemrogramanTRPL',
-    subtitle: 'Interactive coding & matriculation platform',
-    location: 'Education Platform',
-    period: 'Aug 2026',
-    description: 'Interactive coding learning & matriculation platform for incoming TRPL students — live Python execution, quizzes, gamification, and progress tracking.',
-    tags: ['Education', 'Python', 'Gamification'],
-    link: '/projects/pemrograman-trpl',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
+    title: 'Sekolah Legislatif 2026 — Koordinator Acara',
+    subtitle: 'Event Coordinator',
+    location: 'Politeknik CWE',
+    period: '2026',
+    description:
+      'Directed end-to-end rundown, speaker curation, and parliamentary simulation sessions for campus legislative cadre training.',
+    tags: ['Event Leadership', 'Cadre Training', 'Governance'],
   },
   {
-    type: 'project',
-    year: '2026',
-    title: 'Estate Harvest Rotation Planner',
-    subtitle: 'Decision support system for estate managers',
-    location: 'Agri-Tech',
-    period: 'Jul 2026',
-    description: 'Data-driven mobile decision support system automating daily FFB harvest rotation scheduling for oil palm estates using mathematical priority models.',
-    tags: ['Agriculture', 'Mobile', 'Decision System'],
-    link: '/projects/estate-harvest-rotation-planner',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
-  },
-  {
-    type: 'project',
-    year: '2026',
-    title: 'NETTAS 2026',
-    subtitle: 'High-performance gateway portal',
-    location: 'Event Portal',
-    period: 'Jul 2026',
-    description: 'High-performance gateway portal built with modern frontend tooling — dynamic transitions, state management, and scalable layout architecture.',
-    tags: ['Next.js', 'TypeScript', 'Frontend'],
-    link: '/projects/nettas-2026',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
-  },
-  {
-    type: 'project',
-    year: '2026',
-    title: 'Edge AI PalmOil',
-    subtitle: 'On-device FFB classification on Edge AI hardware',
-    location: 'Agri-Tech / IoT',
-    period: 'Jun 2026',
-    description: 'Automated FFB classification on MAX78000 ultra-low-power Edge AI hardware with MQTT/LoRa gateway failover, TimescaleDB, and a real-time dashboard.',
-    tags: ['Edge AI', 'IoT', 'Computer Vision'],
-    link: '/projects/edge-ai-palmoil',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
-  },
-  {
-    type: 'project',
-    year: '2026',
-    title: 'Photobooth-AI',
-    subtitle: 'Cross-platform computer vision photobooth',
-    location: 'Personal Project',
-    period: 'May 2026',
-    description: 'Cross-platform interactive photobooth harnessing computer vision and AI — real-time background removal, style transfer, and dynamic photo filters.',
-    tags: ['Computer Vision', 'AI', 'Real-time'],
-    link: '/projects/photobooth-ai',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
-  },
-  {
-    type: 'project',
-    year: '2026',
-    title: 'StackWay',
-    subtitle: 'Ultra-simplified tech education platform',
-    location: 'Education Platform',
-    period: 'Apr 2026',
-    description: 'Ultra-simplified tech education platform breaking complex engineering concepts into intuitive real-world analogies across 6 intensive learning paths.',
-    tags: ['Education', 'Platform', 'System Design'],
-    link: '/projects/stackway',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
-  },
-  {
-    type: 'project',
-    year: '2026',
-    title: 'Blade Ascension',
-    subtitle: '2D hack-and-slash RPG browser game',
-    location: 'Game Dev',
-    period: 'Mar 2026',
-    description: 'Action-packed 2D hack-and-slash RPG browser game on HTML5 Canvas — custom collision detection, combo chains, particle physics, and progression.',
-    tags: ['JavaScript', 'Canvas', 'Game Dev'],
-    link: '/projects/blade-ascension',
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'project',
+    type: 'leadership',
+    year: '2025',
+    title: 'Widya Science Community — Dept. Riset & Pengembangan',
+    subtitle: 'Research & Development Member',
+    location: 'Politeknik CWE',
+    period: '2025 – 2026',
+    description:
+      'Selected proposer for Lomba Riset Sawit BPDP 2026 (Edge-Vision YOLOv8 & MAX78000FTHR FFB Maturity Grading) and 3rd Place winner in Battle of the Brain 2025.',
+    tags: ['Edge AI', 'YOLOv8', 'MAX78000FTHR', 'Agri-Tech Research'],
   },
   {
     type: 'education',
     year: '2025',
-    title: 'D4 Software Engineering Technology',
-    subtitle: 'Politeknik Kelapa Sawit Citra Widya Edukasi',
-    location: 'Indonesia',
-    period: '2025 – 2029 (Currently Semester 3)',
-    description: 'Pursuing a 4-year applied bachelor degree (currently in Semester 3) focusing on software architecture, AI systems, flight simulation physics, and hardware diagnostics.',
-    tags: ['Semester 3 Active', 'Software Engineering', 'AI & Simulation', 'Hardware Diagnostics'],
-    color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    icon: 'education',
+    title: 'Politeknik Kelapa Sawit Citra Widya Edukasi',
+    subtitle: 'D4 Teknologi Rekayasa Perangkat Lunak (TRPL) — GPA 3.89',
+    location: 'Bekasi, Indonesia',
+    period: '2025 – Present',
+    description:
+      'Full scholarship recipient of Beasiswa SDM Sawit BPDPKS. Focused on software architecture, Edge AI computer vision, and full-stack systems engineering.',
+    tags: ['BPDPKS Scholar', 'GPA 3.89', 'Red Hat Student Ambassador'],
+  },
+  {
+    type: 'education',
+    year: '2022',
+    title: 'SMA Negeri 13 Medan',
+    subtitle: 'Mathematics & Natural Sciences (MIPA) & OSIS (2023)',
+    location: 'Medan, Indonesia',
+    period: '2022 – 2025',
+    description:
+      'Silver Medalist in OSN Mathematics (2022) and active member of OSIS SMA Negeri 13 Medan (2023), organizing student academic and leadership initiatives.',
+    tags: ['OSN Silver Medal', 'OSIS 2023', 'MIPA'],
   },
 ];
 
-function TimelineIcon({ type }: { type: TimelineEvent['icon'] }) {
-  if (type === 'education') return <GraduationCap className="w-5 h-5" />;
-  if (type === 'work') return <Briefcase className="w-5 h-5" />;
-  if (type === 'project') return <Rocket className="w-5 h-5" />;
-  return <Sparkles className="w-5 h-5" />;
-}
-
 export default function CareerTimeline() {
-  const [filterType, setFilterType] = useState<'all' | 'project' | 'education'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'leadership' | 'education'>('all');
 
   const filteredEvents = timelineData.filter((event) => {
     if (filterType === 'all') return true;
@@ -213,15 +140,15 @@ export default function CareerTimeline() {
         <button
           onClick={() => {
             introAudio.playTick(1.0);
-            setFilterType('project');
+            setFilterType('leadership');
           }}
           className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
-            filterType === 'project'
+            filterType === 'leadership'
               ? 'bg-[var(--brand)] text-[var(--brand-contrast)] font-bold shadow-xs'
               : 'bg-[var(--bg-muted)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border-default)]'
           }`}
         >
-          🚀 Flagship Projects ({timelineData.filter((e) => e.type === 'project').length})
+          🏛️ Leadership &amp; Ventures ({timelineData.filter((e) => e.type === 'leadership').length})
         </button>
         <button
           onClick={() => {
@@ -254,10 +181,12 @@ export default function CareerTimeline() {
                 className="relative group"
               >
                 {/* Dot */}
-                <div
-                  className={`absolute -left-[31px] md:-left-[39px] top-1.5 w-6 h-6 rounded-full bg-[var(--bg-surface)] border-2 border-[var(--brand)] flex items-center justify-center shadow-xs text-[var(--brand)] group-hover:scale-110 transition-transform`}
-                >
-                  <div className="w-2 h-2 rounded-full bg-[var(--brand)]" />
+                <div className="absolute -left-[31px] md:-left-[39px] top-1.5 w-6 h-6 rounded-full bg-[var(--bg-surface)] border-2 border-[var(--brand)] flex items-center justify-center shadow-xs text-[var(--brand)] group-hover:scale-110 transition-transform">
+                  {event.type === 'education' ? (
+                    <GraduationCap className="w-3 h-3" />
+                  ) : (
+                    <Award className="w-3 h-3" />
+                  )}
                 </div>
 
                 {/* Card Container */}
@@ -272,13 +201,13 @@ export default function CareerTimeline() {
                       </span>
                     </div>
 
-                    {event.link && (
-                      isInternal ? (
+                    {event.link &&
+                      (isInternal ? (
                         <Link
                           href={event.link}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:underline"
                         >
-                          <span>Explore Project</span>
+                          <span>Related Project</span>
                           <ExternalLink size={12} />
                         </Link>
                       ) : (
@@ -291,8 +220,7 @@ export default function CareerTimeline() {
                           <span>Explore</span>
                           <ExternalLink size={12} />
                         </a>
-                      )
-                    )}
+                      ))}
                   </div>
 
                   <div>

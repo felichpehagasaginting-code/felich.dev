@@ -38,8 +38,11 @@ const VFS: Record<string, VFSNode> = {
     content: (
       <div className="space-y-2">
         <p className="text-[var(--term-text)] font-bold">[ EXPERIENCE / EDUCATION ]</p>
-        <p className="text-[var(--term-dim)]">• <span className="text-[var(--term-accent)]">Politeknik CWE</span> (2025 - 2029 · Currently Semester 3) - D4 Software Engineering Technology</p>
-        <p className="text-[var(--term-dim)]">• <span className="text-[var(--term-accent)]">BPDP Scholar</span> - Full scholarship recipient</p>
+        <p className="text-[var(--term-dim)]">• <span className="text-[var(--term-accent)]">Politeknik Kelapa Sawit CWE</span> (2025 – Present · GPA 3.89) - D4 Teknologi Rekayasa Perangkat Lunak (BPDPKS Scholar)</p>
+        <p className="text-[var(--term-dim)]">• <span className="text-[var(--term-accent)]">4tune.labs</span> (2026 – Present) - Founder &amp; Lead Engineer (Software &amp; Hardware Diagnostics)</p>
+        <p className="text-[var(--term-dim)]">• <span className="text-[var(--term-accent)]">DPM Politeknik CWE — Komisi I</span> (2025 – 2026) - Student Legislator &amp; SmartPemira Lead Dev</p>
+        <p className="text-[var(--term-dim)]">• <span className="text-[var(--term-accent)]">Widya Science Community</span> (2025 – 2026) - Research Dept. (Lomba Riset Sawit BPDP YOLOv8)</p>
+        <p className="text-[var(--term-dim)]">• <span className="text-[var(--term-accent)]">Red Hat Student Ambassador</span> (2026) - Politeknik CWE</p>
       </div>
     )
   },
@@ -106,21 +109,30 @@ const VFS: Record<string, VFSNode> = {
           </div>
         )
       },
+      'smart-pemira.md': {
+        type: 'file',
+        content: (
+          <div>
+            <span className="text-[var(--term-accent)] font-bold">SmartPemira — Poltek CWE</span>
+            <p className="text-[var(--term-dim)] mt-1">Campus e-voting system built under DPM Komisi I with verified student ballots and atomic Firestore tallying.</p>
+          </div>
+        )
+      },
+      'nettas-2026.md': {
+        type: 'file',
+        content: (
+          <div>
+            <span className="text-[var(--term-accent)] font-bold">NETTAS 2026 Collaborative Portal</span>
+            <p className="text-[var(--term-dim)] mt-1">Event portal and operational hub for NETTAS 2026 national engineering &amp; tech summit.</p>
+          </div>
+        )
+      },
       'portfolio.md': {
         type: 'file',
         content: (
           <div>
-            <span className="text-[var(--term-accent)] font-bold">Felich.dev v2</span>
-            <p className="text-[var(--term-dim)] mt-1">This website! High-fidelity Next.js portfolio featuring Framer Motion, Lenis scroll, Three.js, and simulated widgets.</p>
-          </div>
-        )
-      },
-      'ecommerce.md': {
-        type: 'file',
-        content: (
-          <div>
-            <span className="text-[var(--term-accent)] font-bold">E-Commerce Backend</span>
-            <p className="text-[var(--term-dim)] mt-1">Scalable microservices-based API gateway and payment service written in Go and Dockerized for AWS deployment.</p>
+            <span className="text-[var(--term-accent)] font-bold">Felich.dev</span>
+            <p className="text-[var(--term-dim)] mt-1">This website! Next.js 16 portfolio featuring Framer Motion, Lenis scroll, Three.js, Upstash Redis rate limiting, and Firebase.</p>
           </div>
         )
       }
@@ -131,19 +143,19 @@ const VFS: Record<string, VFSNode> = {
     children: {
       'frontend.md': {
         type: 'file',
-        content: <p className="text-[var(--term-dim)]">Next.js, React, HTML5, CSS3, JavaScript, TypeScript, TailwindCSS, Bootstrap, Framer Motion, Vite, Redux, Zustand, GSAP, Canvas API, Three.js, MapLibre GL, Web Audio API, Svelte, React Query.</p>
+        content: <p className="text-[var(--term-dim)]">Next.js, React, Flutter, HTML5, CSS3, JavaScript, TypeScript, TailwindCSS, Bootstrap, Framer Motion, Vite, Redux, Zustand, GSAP, Canvas API, Three.js, MapLibre GL, Web Audio API, Svelte, React Query.</p>
       },
       'backend.md': {
         type: 'file',
-        content: <p className="text-[var(--term-dim)]">Node.js, Express, Python, Go, C#, PHP, Laravel, Prisma, Sanity CMS, Rust, PyTorch, TensorFlow, tRPC.</p>
+        content: <p className="text-[var(--term-dim)]">Node.js, Bun, Express, Python, Go, C#, C/C++, Java, PHP, Laravel, Prisma, Sanity CMS, Rust, PyTorch, TensorFlow, tRPC.</p>
       },
       'database.md': {
         type: 'file',
-        content: <p className="text-[var(--term-dim)]">PostgreSQL, MySQL, MongoDB, Firebase, Supabase, Redis.</p>
+        content: <p className="text-[var(--term-dim)]">SQL, PostgreSQL, MySQL, MongoDB, Firebase, Supabase, Redis.</p>
       },
       'tools.md': {
         type: 'file',
-        content: <p className="text-[var(--term-dim)]">Git, GitHub, Docker, VS Code, Postman, npm, Vercel, Vitest, Playwright, Gemini AI, Claude, Linux, Cloudflare, Langflow, Unity 6, Model Context Protocol, Hardware Diagnostics.</p>
+        content: <p className="text-[var(--term-dim)]">Git, GitHub, Docker, VS Code, Postman, npm, Vercel, Vitest, Playwright, Gemini AI, YOLOv8, MAX78000FTHR, Claude, Linux, Cloudflare, Langflow, Unity 6, Model Context Protocol, Hardware Diagnostics.</p>
       }
     }
   }

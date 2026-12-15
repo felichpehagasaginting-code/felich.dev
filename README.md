@@ -6,6 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-12.12-ffca28?style=flat-square&logo=firebase)](https://firebase.google.com/)
+[![Upstash Redis](https://img.shields.io/badge/Upstash_Redis-Rate_Limited-00e9a3?style=flat-square&logo=redis)](https://upstash.com/)
 [![Three.js](https://img.shields.io/badge/Three.js-0.184-black?style=flat-square&logo=three.js)](https://threejs.org/)
 [![Google Gemini AI](https://img.shields.io/badge/Gemini%20AI-2.5-8e44ad?style=flat-square&logo=google)](https://deepmind.google/technologies/gemini/)
 [![Lighthouse Score Target](https://img.shields.io/badge/Lighthouse-95%2B-success?style=flat-square&logo=lighthouse)](https://felich-dev.vercel.app/)
@@ -43,6 +44,7 @@ flowchart TD
     subgraph Cloud ["Cloud Infrastructure & External APIs"]
         Firestore[("Firebase Firestore (Likes, Views, Messages)")]
         RTDB[("Firebase Realtime DB (Live Presence)")]
+        Upstash[("Upstash Redis (Distributed Rate Limit)")]
         Gemini["Google Gemini 2.5 Flash API"]
         Spotify["Spotify Web API"]
         GitHub["GitHub GraphQL API"]
@@ -59,8 +61,11 @@ flowchart TD
     UI -->|GET Fetch| API_GitHub
 
     API_Chat --> Gemini
+    API_Chat --> Upstash
     API_Counters --> Firestore
+    API_Counters --> Upstash
     API_Contact --> Firestore
+    API_Contact --> Upstash
     UI -->|Direct Presence| RTDB
     API_Spotify --> Spotify
     API_GitHub --> GitHub
@@ -75,7 +80,7 @@ flowchart TD
 - **Voice Recognition (Web Speech API)**: Interactive microphone toggle (`Mic` / `MicOff`) enabling speech-to-text input directly into the chatbot.
 - **Suggested Question Chips**: Pre-formulated prompt chips allowing visitors to query career history, tech stack, and background in one click.
 - **Context-Aware Knowledge Base**: Pre-loaded system prompt containing verified biographical, technical, and project credentials.
-- **Rate-Limited Security**: Memory rate-limiter guarding against API token exhaustion (max 20 requests/min per IP).
+- **Rate-Limited Security**: Distributed sliding-window rate limiter via Upstash Redis (`lib/rate-limit.ts`) with automatic in-memory fallback guarding against API token exhaustion.
 
 ### 📦 2. Interactive 3D WebGL Canvas (`Hero3D.tsx`)
 - **React Three Fiber & Drei**: High-performance WebGL 3D canvas featuring custom geometries and materials.
@@ -86,11 +91,11 @@ flowchart TD
 
 ### 🎨 3. Dynamic HSL Theme System (`ThemeProvider.tsx` & `store.ts`)
 - **3 Curated Theme Modes**:
-  - `noir` *(Dark, Default)* — Graphite obsidian base with silver accent (`#CDCDD6`).
-  - `vanilla` *(Light)* — Clean matcha olive theme (`#6B881F`).
+  - `vanilla` *(Light, Default)* — Clean matcha olive theme (`#6B881F`).
   - `violet` *(Light)* — Soft lavender purple theme (`#7C6FC4`).
+  - `noir` *(Dark)* — Graphite obsidian base with silver accent (`#CDCDD6`).
 - **CSS Variable Tokens**: Pure HSL tokens (`--brand`, `--bg-base`, `--surface-*`, `--text-*`) mapped to Tailwind utility classes.
-- **Persistent State**: Theme choice saved to `localStorage` (Store Version 2) with automated legacy migration.
+- **Persistent State**: Theme choice saved to `localStorage` under `felich-portfolio-layout` (Store Version 3) with automated legacy migration.
 - **Native OS & Meta Sync**: `ThemeMetaSync` automatically updates browser status bar `<meta name="theme-color">` and PWA manifest colors.
 
 ### 🌐 4. Realtime Visitor Tracking & Telemetry
@@ -142,8 +147,9 @@ Audited and optimized based on **DebugBear** and **Google Lighthouse** performan
 | Route Path | Page Title | Description & Key Components |
 | :--- | :--- | :--- |
 | `/` | **Home** | Hero 3D, Stats Band, Featured Projects, Terminal Shell, Skills Section, Blog Teaser |
-| `/about` | **About Me** | Career Timeline, Education, Biography, Professional Values, Tech Stack Breakdown |
-| `/projects` | **Projects** | Interactive Project Showcase filterable by category, search bar, tech badges, like buttons |
+| `/about` | **About Me** | Biography, Core Competencies, and non-redundant Education, Leadership & Venture Studio Timeline |
+| `/projects` | **Projects** | 14+ MDX Projects Showcase (SmartPemira, Nusantara Skies, 4tune.labs, Felys, NETTAS 2026) filterable by category |
+| `/admin` | **Admin Panel** | Protected Firebase Auth admin dashboard (`ADMIN_EMAILS`) for managing MDX project entries |
 | `/blog` | **Blog** | MDX Article archive filterable by tags and search query |
 | `/blog/[slug]` | **Blog Detail** | Full MDX rendered article, TOC, reading time, view counter, like button, social share |
 | `/dashboard` | **Dashboard** | Live GitHub contribution graph, top repositories, visitor metrics, system status |
@@ -159,17 +165,17 @@ Audited and optimized based on **DebugBear** and **Google Lighthouse** performan
 
 | Component File | Type | Purpose / Description |
 | :--- | :--- | :--- |
-| [`AIChatbot.tsx`](file:///f:/Projects/felich.dev/components/AIChatbot.tsx) | Client Widget | Floating Gemini AI chat dialog with voice input and streaming SSE response |
-| [`Hero3D.tsx`](file:///f:/Projects/felich.dev/components/Hero3D.tsx) | Client 3D | Three.js WebGL scene with 1,500 particles and 12 custom tech shapes |
-| [`Hero3DWrapper.tsx`](file:///f:/Projects/felich.dev/components/Hero3DWrapper.tsx) | Client Wrapper | Idle deferred loader for Three.js engine to eliminate initial TBT |
-| [`CommandPalette.tsx`](file:///f:/Projects/felich.dev/components/CommandPalette.tsx) | Client Modal | Global `Cmd+K` navigation and action modal |
-| [`LiveVisitorBadge.tsx`](file:///f:/Projects/felich.dev/components/LiveVisitorBadge.tsx) | Client Telemetry| Firebase Realtime Database live online visitor badge |
-| [`SpotifyWidget.tsx`](file:///f:/Projects/felich.dev/components/SpotifyWidget.tsx) | Client Audio | Live Spotify track info with rotating vinyl & animated equalizer waveform |
-| [`Terminal.tsx`](file:///f:/Projects/felich.dev/components/Terminal.tsx) | Client Shell | Interactive Unix CLI terminal component with custom commands |
-| [`AdaptiveBackground.tsx`](file:///f:/Projects/felich.dev/components/AdaptiveBackground.tsx)| Client Overlay | Time-adaptive ambient gradient orb generator |
-| [`DynamicClientComponents.tsx`](file:///f:/Projects/felich.dev/components/DynamicClientComponents.tsx)| Client Loader | Staggered idle loader for non-critical floating UI components |
-| [`Sidebar.tsx`](file:///f:/Projects/felich.dev/components/Sidebar.tsx) | Client Layout | Main desktop navigation sidebar with theme and language toggles |
-| [`MobileNav.tsx`](file:///f:/Projects/felich.dev/components/MobileNav.tsx) | Client Layout | Responsive mobile navigation bar and menu drawer |
+| [`AIChatbot.tsx`](components/AIChatbot.tsx) | Client Widget | Floating Gemini AI chat dialog with voice input and streaming SSE response |
+| [`Hero3D.tsx`](components/Hero3D.tsx) | Client 3D | Three.js WebGL scene with 1,500 particles and 12 custom tech shapes |
+| [`Hero3DWrapper.tsx`](components/Hero3DWrapper.tsx) | Client Wrapper | Idle deferred loader for Three.js engine to eliminate initial TBT |
+| [`CommandPalette.tsx`](components/CommandPalette.tsx) | Client Modal | Global `Cmd+K` navigation and action modal |
+| [`LiveVisitorBadge.tsx`](components/LiveVisitorBadge.tsx) | Client Telemetry| Firebase Realtime Database live online visitor badge |
+| [`SpotifyWidget.tsx`](components/SpotifyWidget.tsx) | Client Audio | Live Spotify track info with rotating vinyl & animated equalizer waveform |
+| [`Terminal.tsx`](components/Terminal.tsx) | Client Shell | Interactive Unix CLI terminal component with virtual filesystem (`ls`, `cat`, `cd`, `matrix`) |
+| [`AdaptiveBackground.tsx`](components/AdaptiveBackground.tsx)| Client Overlay | Time-adaptive ambient gradient orb generator |
+| [`DynamicClientComponents.tsx`](components/DynamicClientComponents.tsx)| Client Loader | Staggered idle loader for non-critical floating UI components |
+| [`Sidebar.tsx`](components/Sidebar.tsx) | Client Layout | Main desktop navigation sidebar with theme and language toggles |
+| [`MobileNav.tsx`](components/MobileNav.tsx) | Client Layout | Responsive mobile navigation bar and menu drawer |
 
 ---
 
@@ -240,11 +246,6 @@ Audited and optimized based on **DebugBear** and **Google Lighthouse** performan
 Copy `.env.example` to `.env` and fill in credentials:
 
 ```env
-# Server Runtime
-PORT=3001
-RATE_LIMIT_WINDOW_MS=900000
-RATE_LIMIT_MAX=100
-
 # Google Gemini AI Integration
 GEMINI_API_KEY=your-gemini-api-key
 
@@ -253,7 +254,7 @@ NEXT_PUBLIC_FIREBASE_API_KEY=your-firebase-api-key
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_DATABASE_URL=https://your-project-rtdb.firebaseio.com
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project-id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
 NEXT_PUBLIC_FIREBASE_APP_ID=your-app-id
 NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
@@ -261,7 +262,21 @@ NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
 # Firebase Admin SDK Configuration (Server-Only)
 FIREBASE_PROJECT_ID=your-project-id
 FIREBASE_CLIENT_EMAIL=your-service-account@email.com
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+FIREBASE_PRIVATE_KEY="<paste-service-account-private-key-with-escaped-newlines>"
+ADMIN_EMAILS=felichpehagasa@gmail.com
+
+# Upstash Redis (Optional — Distributed Rate Limiting; falls back to in-memory)
+UPSTASH_REDIS_REST_URL=https://your-db.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-upstash-token
+
+# Optional Integrations (Dashboard & Monitoring)
+GITHUB_USERNAME=felichpehagasaginting-code
+GITHUB_TOKEN=ghp_xxx
+SPOTIFY_CLIENT_ID=xxx
+SPOTIFY_CLIENT_SECRET=xxx
+SPOTIFY_REFRESH_TOKEN=xxx
+SENTRY_DSN=https://xxx@xxx.ingest.sentry.io/xxx
+NEXT_PUBLIC_SENTRY_DSN=https://xxx@xxx.ingest.sentry.io/xxx
 ```
 
 ---
@@ -294,6 +309,9 @@ npm run dev
 CI Pipeline Order: `lint → type-check → test:unit → test:e2e`
 
 ```bash
+# 0. Full Pre-Commit Quality Gate (Secret scan + Lint + Typecheck + Unit Tests)
+python scripts/check.py
+
 # 1. ESLint Static Code Analysis
 npm run lint
 
@@ -320,7 +338,7 @@ npm run test:e2e
 Deployed seamlessly on **Vercel**:
 
 1. Connect repository on Vercel Dashboard.
-2. Add Environment Variables (`NEXT_PUBLIC_FIREBASE_*`, `GEMINI_API_KEY`, `FIREBASE_PRIVATE_KEY`).
+2. Add Environment Variables (`NEXT_PUBLIC_FIREBASE_*`, `GEMINI_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `ADMIN_EMAILS`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
 3. Build command runs `npm run build` (`next build --webpack`).
 
 ---

@@ -51,6 +51,66 @@ interface Achievement {
 
 const achievements: Achievement[] = [
   {
+    title: 'Beasiswa Penuh SDM Sawit — BPDPKS',
+    org: 'Badan Pengelola Dana Perkebunan Kelapa Sawit',
+    year: '2025',
+    icon: GraduationCap,
+    type: 'Academic',
+    color: 'from-emerald-500 to-green-700',
+    skills: ['Full Scholarship', 'D4 TRPL', 'Agri-Tech Talent'],
+    description: 'Awarded full national undergraduate scholarship for Software Engineering Technology (D4 TRPL) at Politeknik Kelapa Sawit Citra Widya Edukasi.',
+  },
+  {
+    title: 'Selected Proposer — Lomba Riset Sawit BPDP',
+    org: 'BPDPKS National Research Competition',
+    year: '2026',
+    icon: Microscope,
+    type: 'Academic',
+    color: 'from-teal-500 to-emerald-600',
+    skills: ['YOLOv8', 'MAX78000FTHR', 'Edge AI', 'Computer Vision', 'Oil Palm Grading'],
+    description: 'Selected national research proposal developing low-power Edge-Vision FFB maturity grading using YOLOv8 and MAX78000FTHR microcontroller.',
+  },
+  {
+    title: 'Red Hat Student Ambassador',
+    org: 'Red Hat Academy — Politeknik CWE',
+    year: '2026',
+    icon: Server,
+    type: 'Leadership',
+    color: 'from-red-500 to-rose-700',
+    skills: ['Linux', 'RHEL', 'Open Source Advocacy', 'Campus Community'],
+    description: 'Appointed campus Red Hat Student Ambassador promoting enterprise Linux, open-source tooling, and cloud-native engineering among students.',
+  },
+  {
+    title: 'Program #JuaraVibeCoding',
+    org: 'Google Developer Program',
+    year: '2026',
+    icon: Sparkles,
+    type: 'Certification',
+    color: 'from-blue-500 to-indigo-600',
+    skills: ['AI-Assisted Engineering', 'Gemini', 'Rapid Prototyping', 'Web Apps'],
+    description: 'Completed Google Developer Program #JuaraVibeCoding track focused on modern AI-accelerated software design and deployment.',
+  },
+  {
+    title: 'Belajar Dasar AI',
+    org: 'Dicoding Indonesia & IDCamp',
+    year: '2025 – 2026',
+    icon: Brain,
+    type: 'Certification',
+    color: 'from-sky-500 to-indigo-600',
+    skills: ['Machine Learning', 'Deep Learning', 'Data Science', 'AI Ethics'],
+    description: 'Foundational Artificial Intelligence certification covering supervised learning, neural networks, and practical AI workflows via IDCamp.',
+  },
+  {
+    title: '#IPC2026 & Bulan Literasi Kripto dan Blockchain',
+    org: 'Indonesia Crypto & Blockchain Literacy',
+    year: '2026',
+    icon: ShieldCheck,
+    type: 'Certification',
+    color: 'from-violet-500 to-purple-700',
+    skills: ['Blockchain', 'Web3 Security', 'Digital Assets', 'Smart Contracts'],
+    description: 'Certified participant in #IPC2026 and National Crypto & Blockchain Literacy Month covering decentralized ledger fundamentals.',
+  },
+  {
     title: 'IBM Build an AI Agent',
     org: 'IBM Skills Network',
     year: '2026',
@@ -97,13 +157,14 @@ const achievements: Achievement[] = [
     description: 'Network engineering curriculum encompassing packet routing, OSI layers troubleshooting, and firewall infrastructure.',
   },
   {
-    title: 'Cobra Team Leader',
-    org: 'Sekolah Legislatif Nasional',
-    year: '2025',
+    title: 'Cobra Team Leader — Sekolah Legislatif Nasional',
+    org: 'DPM UMJ & DPD RI',
+    year: '2026',
     icon: Trophy,
     type: 'Leadership',
     color: 'from-amber-500 to-yellow-600',
-    description: 'Led parliamentary debate simulations and drafted legislative policy framework papers at the national level.',
+    skills: ['Legislative Drafting', 'Delegation Lead', 'Parliamentary Debate'],
+    description: 'Led the Cobra delegation team in national parliamentary simulations and drafted legislative policy framework papers hosted by DPM UMJ & DPD RI.',
   },
   {
     title: '3rd Place Champion — Battle of the Brain Competition',
@@ -126,11 +187,11 @@ const achievements: Achievement[] = [
   {
     title: '1st Place Overall — GO TryOut Academic Competition',
     org: 'Batanghari Regency',
-    year: '2024',
+    year: '2017',
     icon: BookOpen,
     type: 'Academic',
     color: 'from-emerald-500 to-green-600',
-    description: 'Achieved highest composite score in standard national entrance preparation tryouts across the regency.',
+    description: 'Achieved highest composite score in standard national entrance preparation tryouts across Batanghari Regency.',
   },
   {
     title: '1st Rank in Top Class (Grade 1 – Grade 10)',
@@ -219,6 +280,42 @@ const googleBadges = [
     borderColor: 'hover:border-[#34A853]/50',
     iconColor: '#34A853',
   },
+  {
+    id: 'gdg-ipb',
+    title: 'GDG IPB Member',
+    org: 'Google Developer Groups',
+    date: '2026',
+    color: 'from-[#4285F4]/20 via-[#FBBC05]/10 to-transparent',
+    borderColor: 'hover:border-[#4285F4]/50',
+    iconColor: '#4285F4',
+  },
+  {
+    id: 'nvidia-edge',
+    title: 'NVIDIA Developer Program (Edge AI)',
+    org: 'NVIDIA Developer',
+    date: '2026',
+    color: 'from-[#76B900]/20 via-[#34A853]/10 to-transparent',
+    borderColor: 'hover:border-[#76B900]/50',
+    iconColor: '#76B900',
+  },
+  {
+    id: 'firebase-studio',
+    title: 'Firebase Studio Developer',
+    org: 'Google Firebase',
+    date: '2026',
+    color: 'from-[#FFCA28]/20 via-[#F57C00]/10 to-transparent',
+    borderColor: 'hover:border-[#FFCA28]/50',
+    iconColor: '#FFCA28',
+  },
+  {
+    id: 'github-dev',
+    title: 'GitHub Developer Program',
+    org: 'GitHub',
+    date: '2026',
+    color: 'from-slate-500/20 via-zinc-500/10 to-transparent',
+    borderColor: 'hover:border-slate-400/50',
+    iconColor: '#6e7681',
+  },
 ];
 
 function renderBadgeIcon(id: string) {
@@ -272,6 +369,35 @@ function renderBadgeIcon(id: string) {
           <path d="M14 10H18M16 8V12" stroke="#EA4335" strokeWidth="2" strokeLinecap="round" />
         </svg>
       );
+    case 'gdg-ipb':
+      return (
+        <svg className="w-9 h-9" viewBox="0 0 24 24" fill="none">
+          <path d="M7 8L3 12L7 16" stroke="#4285F4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M17 8L21 12L17 16" stroke="#34A853" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="12" cy="12" r="2.5" fill="#FBBC05" />
+        </svg>
+      );
+    case 'nvidia-edge':
+      return (
+        <svg className="w-9 h-9" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="5" width="18" height="14" rx="3" stroke="#76B900" strokeWidth="2" />
+          <path d="M7 12C9 9 15 9 17 12C15 15 9 15 7 12Z" stroke="#76B900" strokeWidth="1.8" />
+          <circle cx="12" cy="12" r="1.5" fill="#76B900" />
+        </svg>
+      );
+    case 'firebase-studio':
+      return (
+        <svg className="w-9 h-9" viewBox="0 0 24 24" fill="none">
+          <path d="M5 17L8.5 4L12.5 11.5L16.5 7.5L19 17L12 21L5 17Z" stroke="#F57C00" strokeWidth="2" strokeLinejoin="round" fill="#FFCA28" fillOpacity="0.25" />
+        </svg>
+      );
+    case 'github-dev':
+      return (
+        <svg className="w-9 h-9" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M9 17V14.5C7 15 6.5 13.5 6.5 13.5M15 17V14C15 13 14.5 12.2 14 12C16 11.8 17.5 11 17.5 8.5C17.5 7.7 17.2 7 16.7 6.5C16.8 6.2 17 5.3 16.5 4.5C16.5 4.5 15.8 4.3 14.2 5.3C13.5 5.1 12.8 5 12 5C11.2 5 10.5 5.1 9.8 5.3C8.2 4.3 7.5 4.5 7.5 4.5C7 5.3 7.2 6.2 7.3 6.5C6.8 7 6.5 7.7 6.5 8.5C6.5 11 8 11.8 10 12C9.6 12.3 9.3 12.8 9.2 13.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
     default:
       return null;
   }
@@ -294,17 +420,31 @@ const semesterData = [
 const organizations = [
   {
     name: 'Dewan Perwakilan Mahasiswa (DPM)',
-    role: 'Anggota Komisi 1 — Hukum & Legislasi',
+    role: 'Anggota Komisi I — Hukum, Legislasi & SmartPemira',
     icon: Scale,
     color: 'from-[var(--brand)] to-[var(--brand-strong,var(--brand))]',
-    desc: 'Berpartisipasi dalam penyusunan regulasi dan kebijakan kampus, serta pengawasan organisasi kemahasiswaan.',
+    desc: 'Menyusun regulasi mahasiswa, mengawasi organisasi kemahasiswaan, serta mengarsiteki sistem e-voting SmartPemira-PoltekCWE.',
+  },
+  {
+    name: '4tune.labs',
+    role: 'Founder & Lead Engineer (2026 – Present)',
+    icon: Sparkles,
+    color: 'from-amber-500 to-orange-600',
+    desc: 'Studio engineering independen yang menggabungkan pengembangan web Next.js, integrasi AI, dan servis diagnostik hardware board-level.',
   },
   {
     name: 'Widya Science Community',
-    role: 'Anggota Departemen Research',
+    role: 'Anggota Dept. Riset & Pengembangan (2025 – 2026)',
     icon: Microscope,
     color: 'from-emerald-500 to-teal-600',
-    desc: 'Terlibat aktif dalam riset ilmiah di bidang teknologi dan sains, kolaborasi paper, dan diskusi akademik.',
+    desc: 'Pengusul terpilih Lomba Riset Sawit BPDP 2026 (Edge-Vision YOLOv8 & MAX78000FTHR) dan Juara 3 Battle of the Brain 2025.',
+  },
+  {
+    name: 'OSIS SMA Negeri 13 Medan',
+    role: 'Anggota Pengurus OSIS (2023)',
+    icon: GraduationCap,
+    color: 'from-sky-500 to-indigo-600',
+    desc: 'Berperan aktif dalam koordinasi kegiatan akademik, kepemimpinan siswa, dan agenda sekolah tingkat SMA.',
   },
 ];
 
@@ -502,10 +642,10 @@ export default function Achievements() {
                 <svg className="w-5 h-5 text-[#4285F4]" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.114-5.136 4.114-3.415 0-6.19-2.775-6.19-6.19s2.775-6.19 6.19-6.19c1.554 0 2.969.578 4.056 1.528l3.1-3.1C19.23 2.19 16.03.785 12.24.785 5.926.785.785 5.926.785 12.24s5.14 11.455 11.455 11.455c6.602 0 10.978-4.636 10.978-11.182 0-.756-.08-1.488-.22-2.228H12.24z" />
                 </svg>
-                Google Developer Profile Accreditations
+                Developer Programs &amp; Community Badges
               </h2>
               <p className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
-                Verified developer badges • Google Cloud, Gemini Agent &amp; GDG Jakarta
+                Verified developer programs • Google, NVIDIA Edge AI, Firebase, GitHub &amp; GDG
               </p>
             </div>
 

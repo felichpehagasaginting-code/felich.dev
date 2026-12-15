@@ -15,13 +15,6 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-const skillCategories = [
-  { name: 'All', count: 60 },
-  { name: 'Frontend', count: 22 },
-  { name: 'Backend', count: 15 },
-  { name: 'Database', count: 6 },
-  { name: 'Tools', count: 17 },
-];
 
 const skills = [
   { name: 'HTML', color: '#e34f26', category: 'Frontend', slug: 'html5' },
@@ -84,7 +77,19 @@ const skills = [
   { name: 'REST API', color: '#009688', category: 'Backend', slug: 'postman' },
   { name: 'Lenis', color: '#ff0000', category: 'Frontend', slug: 'lenis' },
   { name: 'Smooth Scroll', color: '#000000', category: 'Frontend', slug: 'scroll' },
+  { name: 'C/C++', color: '#00599C', category: 'Backend', slug: 'cplusplus' },
+  { name: 'Java', color: '#ED8B00', category: 'Backend', slug: 'java' },
+  { name: 'SQL', color: '#4479A1', category: 'Database', slug: 'sql' },
+  { name: 'Flutter', color: '#02569B', category: 'Frontend', slug: 'flutter' },
+  { name: 'YOLOv8', color: '#00FFFF', category: 'Tools', slug: 'yolov8' },
+  { name: 'MAX78000FTHR', color: '#00B2A9', category: 'Tools', slug: 'max78000fthr' },
+  { name: 'Bun', color: '#FBF0DF', category: 'Backend', slug: 'bun' },
 ];
+
+const skillCategories = (['All', 'Frontend', 'Backend', 'Database', 'Tools'] as const).map((name) => ({
+  name,
+  count: name === 'All' ? skills.length : skills.filter((s) => s.category === name).length,
+}));
 
 const marqueeSkills = skills.slice(0, 18);
 

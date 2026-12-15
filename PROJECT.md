@@ -9,7 +9,9 @@ Struktur folder penting:
 - `content/blog/`, `content/projects/` — MDX content files
 - `tests/` — Vitest unit tests & Playwright E2E tests (`tests/e2e/`)
 - `data/contacts.json` — canonical contact data (`lib/site-profile.ts`)
+- `data/locales/{en,id,zh,de}.json` — 4-language i18n translations (128 keys)
 - `public/cv-felich.pdf` — CV PDF file served at `/cv-felich.pdf`
+- `scripts/check.py` — pre-commit quality gate (secret scan + lint + typecheck + unit tests)
 - `docs/templates/` — `SPEC.md` & `TASK.md` templates (dari felich-dev-kit)
 Keputusan penting (dan alasannya):
 - `--webpack` dipertahankan di `dev` dan `build` (bukan Turbopack default Next 16)
