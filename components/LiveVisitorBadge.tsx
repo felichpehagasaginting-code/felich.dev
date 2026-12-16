@@ -2,6 +2,7 @@
 
 import { useVisitorTracking } from '@/lib/useVisitorTracking';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Z_INDEX } from '@/lib/z-index';
 
 interface Props {
   path?: string;
@@ -21,7 +22,7 @@ export default function LiveVisitorBadge({
   const { onlineCount, totalViews } = useVisitorTracking(currentPath);
 
   return (
-    <div className={`fixed bottom-24 left-4 md:bottom-6 md:left-6 lg:left-[17rem] z-[70] pointer-events-auto ${className}`}>
+    <div className={`fixed bottom-24 left-4 md:bottom-6 md:left-6 lg:left-[17rem] ${Z_INDEX.badge} pointer-events-auto ${className}`}>
       <motion.div
         initial={{ opacity: 0, y: -20, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}

@@ -1,55 +1,71 @@
 'use client';
 
-import { motion, useInView, useAnimation } from 'framer-motion';
+import { motion, useAnimation, useInView, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 
 interface RevealProps {
   children: React.ReactNode;
-  width?: "fit-content" | "100%" | "auto";
+  width?: 'fit-content' | '100%' | 'auto';
   delay?: number;
-  overflow?: "hidden" | "visible";
+  overflow?: 'hidden' | 'visible';
 }
 
-export default function Reveal({ children, width = "fit-content", delay = 0.25, overflow = "visible" }: RevealProps) {
-  const ref = useRef(null);
+export default function Reveal({
+  children,
+  width = 'fit-content',
+  delay = 0.25,
+  overflow = 'hidden',
+}: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true });
   const mainControls = useAnimation();
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isInView) {
-      mainControls.start("visible");
+    if (prefersReducedMotion || isInView) {
+      void mainControls.start('visible');
     }
-  }, [isInView, mainControls]);
+  }, [isInView, mainControls, prefersReducedMotion]);
+
+  if (prefersReducedMotion) {
+    return (
+      <div ref={ref} style={{ position: 'relative', width, overflow }}>
+        {children}
+      </div>
+    );
+  }
 
   return (
-    <div ref={ref} style={{ position: "relative", width, overflow }}>
+    <div ref={ref} style={{ position: 'relative', width, overflow }}>
       <motion.div
         variants={{
-          hidden: { opacity: 0, y: 75 },
+          hidden: { opacity: 0, y: 24 },
           visible: { opacity: 1, y: 0 },
         }}
         initial="hidden"
         animate={mainControls}
-        transition={{ duration: 0.5, delay }}
+        transition={{ duration: 0.45, delay }}
       >
         {children}
       </motion.div>
       <motion.div
         variants={{
-          hidden: { left: 0 },
-          visible: { left: "100%" },
+          hidden: { scaleX: 1 },
+          visible: { scaleX: 0 },
         }}
         initial="hidden"
         animate={mainControls}
-        transition={{ duration: 0.5, ease: "easeIn" }}
+        transition={{ duration: 0.45, ease: 'easeIn' }}
         style={{
-          position: "absolute",
+          position: 'absolute',
           top: 4,
           bottom: 4,
           left: 0,
           right: 0,
-          background: "var(--brand)",
+          transformOrigin: 'right center',
+          background: 'var(--brand)',
           zIndex: 20,
+          pointerEvents: 'none',
         }}
       />
     </div>

@@ -27,11 +27,29 @@ export function useLenis() {
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
+  const lockCountRef = useRef(0);
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
 
   useEffect(() => {
+    let refreshTimer: number | null = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 120);
+    };
+
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => scheduleRefresh())
+        : null;
+    observer?.observe(document.body);
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
+      return () => {
+        observer?.disconnect();
+        if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      };
     }
 
     const lenis = new Lenis({
@@ -53,6 +71,8 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      observer?.disconnect();
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       gsap.ticker.remove(update);
       lenis.destroy();
       lenisRef.current = null;
@@ -61,15 +81,21 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
   }, []);
 
   const stopScroll = useCallback(() => {
-    lenisRef.current?.stop();
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
+    lockCountRef.current += 1;
+    if (lockCountRef.current === 1) {
+      lenisRef.current?.stop();
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    }
   }, []);
 
   const startScroll = useCallback(() => {
-    lenisRef.current?.start();
-    document.body.style.overflow = '';
-    document.documentElement.style.overflow = '';
+    lockCountRef.current = Math.max(0, lockCountRef.current - 1);
+    if (lockCountRef.current === 0) {
+      lenisRef.current?.start();
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
   }, []);
 
   const value = useMemo(

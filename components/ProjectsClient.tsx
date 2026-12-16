@@ -615,7 +615,7 @@ export default function ProjectsClient({ projects }: { projects: any[] }) {
       {hasMounted && createPortal(
         <AnimatePresence>
           {selectedProject && (
-            <div key="modal-overlay-container" className="fixed inset-0 z-[999999] flex items-center justify-center p-4 sm:p-6 md:p-10 pointer-events-auto">
+            <div key="modal-overlay-container" className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 md:p-10 pointer-events-auto">
               <motion.div
                 key="modal-backdrop"
                 initial={{ opacity: 0 }}

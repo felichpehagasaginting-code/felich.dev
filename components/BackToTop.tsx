@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useLenis } from '@/components/SmoothScroll';
+import { Z_INDEX } from '@/lib/z-index';
 
 export default function BackToTop() {
   const { lenis } = useLenis();
+  const prefersReducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
   const progressCircleRef = useRef<SVGCircleElement>(null);
   const circumference = 2 * Math.PI * 18;
@@ -52,14 +54,14 @@ export default function BackToTop() {
     <AnimatePresence>
       {visible && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.5, y: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.5, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.5, y: 20 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.9 }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.5, y: 20 }}
+          transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 20 }}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.15 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.9 }}
           onClick={scrollToTop}
-          className="fixed bottom-24 right-6 md:bottom-6 md:right-24 z-40 w-12 h-12 rounded-full bg-[var(--bg-surface)] shadow-xl border border-[var(--border-default)] flex items-center justify-center group"
+          className={`fixed bottom-40 right-6 md:bottom-6 md:right-24 ${Z_INDEX.fab} w-12 h-12 rounded-full bg-[var(--bg-surface)] shadow-xl border border-[var(--border-default)] flex items-center justify-center group`}
           aria-label="Back to top"
         >
           {/* SVG Progress Ring */}

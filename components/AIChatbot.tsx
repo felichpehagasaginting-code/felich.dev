@@ -527,7 +527,7 @@ export default function AIChatbot({ initiallyOpen = false }: { initiallyOpen?: b
   return (
     <>
       {/* Floating area */}
-      <div className="fixed bottom-24 right-6 z-[90] flex flex-col items-end gap-3">
+      <div className="fixed bottom-24 right-6 z-[45] flex flex-col items-end gap-3">
         <AnimatePresence>
           {open && (
             <motion.div

@@ -86,26 +86,29 @@ export default function IntroAnimation() {
     return () => window.removeEventListener('replay-intro', handleReplay);
   }, []);
 
-  useEffect(() => {
-    if (!isActive) return;
-    // Lock body scroll while intro is active
-    stopScroll();
-    return () => {
-      startScrollRef.current();
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    };
-  }, [isActive, stopScroll]);
-
   const completeIntro = useCallback(() => {
     try {
       sessionStorage.setItem('felich_intro_played', 'true');
     } catch {}
-    startScrollRef.current();
-    document.body.style.overflow = '';
-    document.documentElement.style.overflow = '';
     setIsActive(false);
   }, []);
+
+  useEffect(() => {
+    if (!isActive) return;
+    // Lock body scroll while intro is active
+    stopScroll();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        completeIntro();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      startScrollRef.current();
+    };
+  }, [isActive, stopScroll, completeIntro]);
 
   const handleToggleSound = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
@@ -442,8 +445,9 @@ export default function IntroAnimation() {
       ref={containerRef}
       onClick={completeIntro}
       role="dialog"
+      aria-modal="true"
       aria-label="Portfolio Introduction Animation"
-      className="fixed inset-0 z-[99999] select-none overflow-hidden font-sans cursor-pointer"
+      className="fixed inset-0 z-[80] select-none overflow-hidden font-sans cursor-pointer"
       style={{ fontFamily: "var(--font-poppins), 'Poppins', sans-serif" }}
     >
       {/* Interactive Particle Dust Canvas */}

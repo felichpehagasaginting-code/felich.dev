@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, FileText, MessageCircle, Plus } from 'lucide-react';
 import { SITE_PROFILE } from '@/lib/site-profile';
+import { Z_INDEX } from '@/lib/z-index';
 
 const GithubIcon = ({ size = 16, strokeWidth = 2.5 }: { size?: number, strokeWidth?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
@@ -37,7 +38,7 @@ export default function QuickConnect() {
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 z-[89] flex flex-col items-end gap-3 pointer-events-none">
+    <div className={`fixed bottom-6 right-6 ${isOpen ? Z_INDEX.fabExpanded : Z_INDEX.fab} flex flex-col items-end gap-3 pointer-events-none`}>
       <AnimatePresence>
         {isOpen && (
           <motion.div

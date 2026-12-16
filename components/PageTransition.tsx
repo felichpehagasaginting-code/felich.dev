@@ -1,23 +1,17 @@
 'use client';
 
-import { motion } from 'framer-motion';
-
-const pageVariants = {
-  initial: { opacity: 0, y: 20, filter: 'blur(4px)' },
-  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-  exit: { opacity: 0, y: -12, filter: 'blur(4px)' },
-};
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <motion.div
-      variants={pageVariants}
-      initial={false}
-      animate="animate"
-      exit="exit"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.4,
-        ease: [0.25, 1, 0.5, 1], // Apple-style spring-out easing
+        duration: prefersReducedMotion ? 0 : 0.28,
+        ease: [0.22, 1, 0.36, 1],
       }}
     >
       {children}
